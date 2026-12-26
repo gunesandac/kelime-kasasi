@@ -3912,7 +3912,10 @@
                 ? s.unitSelection
                 : 'ALL',
             languageMode: s.languageMode === 'tr-en' ? 'tr-en' : 'en-tr',
-            studyMode: s.studyMode === 'writing' ? 'writing' : 'memorize',
+            studyMode:
+              s.studyMode === 'writing' || s.studyMode === 'listening'
+                ? s.studyMode
+                : 'memorize',
             orderMode: s.orderMode === 'shuffled' ? 'shuffled' : 'sequential'
           },
           totals: {
@@ -4194,18 +4197,19 @@
         .trim();
     }
 
-    function checkWritingMatch(userInput, wordObj, langMode) {
+    function checkWritingMatch(userInput, wordObj, langMode, forceEnglish = false) {
       const normalized = normalizeAnswer(userInput);
       if (!normalized) return false;
 
+      // Kullanıcı yanıtlarını yalnızca virgül (,) ile ayır
       const tokens = normalized
-        .split(/[,;/]/)
+        .split(',')
         .map(part => normalizeAnswer(part))
         .filter(Boolean);
 
       if (!tokens.length) return false;
 
-      if (langMode === 'tr-en') {
+      if (forceEnglish || langMode === 'tr-en') {
         const expectedEn = normalizeAnswer(wordObj.word);
         return tokens.some(t => t === expectedEn);
       }
@@ -4378,7 +4382,7 @@
 
       render();
 
-      if (state.studyMode === 'writing') {
+      if (state.studyMode === 'writing' || state.studyMode === 'listening') {
         setTimeout(() => {
           const el = document.getElementById('writing-input');
           if (el) el.focus();
@@ -4397,18 +4401,59 @@
 
       PronunciationEngine.preloadWord(current.word);
 
-      if (state.studyMode === 'writing') {
+      if (state.studyMode === 'writing' || state.studyMode === 'listening') {
         const inputEl = document.getElementById('writing-input');
         if (inputEl) {
           state.userAnswer = inputEl.value;
         }
-        state.autoMatch = checkWritingMatch(state.userAnswer, current, state.languageMode);
+        const isMatch = checkWritingMatch(
+          state.userAnswer,
+          current,
+          state.languageMode,
+          state.studyMode === 'listening'
+        );
+        state.autoMatch = isMatch;
+
+        // Yazma ve Dinleme modlarında sonucu anında sayaca ve depolamaya işle
+        if (isMatch) {
+          state.sessionCorrect += 1;
+        } else {
+          state.sessionWrong += 1;
+          state.wrongWords.push(current);
+        }
+        persistOutcome(current.id, isMatch);
       } else {
         state.autoMatch = null;
       }
 
       state.isReviewOpen = true;
       render();
+    }
+
+    function advanceWord() {
+      state.isReviewOpen = false;
+      state.userAnswer = '';
+      state.autoMatch = null;
+
+      if (state.currentIndex + 1 < state.deck.length) {
+        state.currentIndex += 1;
+        const nextWord = state.deck[state.currentIndex];
+        if (nextWord) {
+          PronunciationEngine.preloadWord(nextWord.word);
+        }
+        render();
+
+        if (state.studyMode === 'writing' || state.studyMode === 'listening') {
+          setTimeout(() => {
+            const el = document.getElementById('writing-input');
+            if (el) el.focus();
+          }, 25);
+        }
+      } else {
+        persistSessionFinished();
+        state.screen = 'summary';
+        render();
+      }
     }
 
     function markWord(isCorrect) {
@@ -4423,30 +4468,7 @@
       }
 
       persistOutcome(current.id, isCorrect);
-
-      state.isReviewOpen = false;
-      state.userAnswer = '';
-      state.autoMatch = null;
-
-      if (state.currentIndex + 1 < state.deck.length) {
-        state.currentIndex += 1;
-        const nextWord = state.deck[state.currentIndex];
-        if (nextWord) {
-          PronunciationEngine.preloadWord(nextWord.word);
-        }
-        render();
-
-        if (state.studyMode === 'writing') {
-          setTimeout(() => {
-            const el = document.getElementById('writing-input');
-            if (el) el.focus();
-          }, 25);
-        }
-      } else {
-        persistSessionFinished();
-        state.screen = 'summary';
-        render();
-      }
+      advanceWord();
     }
 
     function handleSearchInput(val) {
@@ -4590,7 +4612,7 @@
         <!-- 3. Çalışma Modu -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Çalışma Modu</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             ${renderCheckOption({
               label: 'Ezber Modu',
               selected: state.studyMode === 'memorize',
@@ -4600,6 +4622,11 @@
               label: 'Yazma Modu',
               selected: state.studyMode === 'writing',
               onClick: "selectStudyMode('writing')"
+            })}
+            ${renderCheckOption({
+              label: 'Dinleme Modu',
+              selected: state.studyMode === 'listening',
+              onClick: "selectStudyMode('listening')"
             })}
           </div>
         </section>
@@ -4653,7 +4680,8 @@
 
       const isTrToEn = state.languageMode === 'tr-en';
       const isWriting = state.studyMode === 'writing';
-      const title = isWriting ? 'Yazma Modu' : 'Ezber Modu';
+      const isListening = state.studyMode === 'listening';
+      const title = isListening ? 'Dinleme Modu' : (isWriting ? 'Yazma Modu' : 'Ezber Modu');
       const progressPct = Math.round(((state.currentIndex + 1) / state.deck.length) * 100);
 
       const promptMain = isTrToEn
@@ -4678,11 +4706,11 @@
         `
         : '';
 
-      const writingBox = isWriting
+      const writingBox = (isWriting || isListening)
         ? `
           <div class="w-full max-w-md mx-auto pt-2 space-y-2 text-left">
             <label for="writing-input" class="block text-xs font-semibold text-slate-500">
-              ${isTrToEn ? 'İngilizce Karşılığı' : 'Türkçe Karşılığı (birden fazla anlamı virgül, noktalı virgül veya / ile ayırabilirsiniz)'}
+              ${(isListening || isTrToEn) ? 'İngilizce Karşılığı' : 'Türkçe Karşılığı (birden fazla anlamı virgül "," ile ayırabilirsiniz)'}
             </label>
             <input
               id="writing-input"
@@ -4693,12 +4721,42 @@
               value="${escapeHtml(state.userAnswer)}"
               oninput="state.userAnswer = this.value"
               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); openAnswerCheck(); }"
-              placeholder="${isTrToEn ? 'İngilizce kelimeyi yazın...' : 'Türkçe anlamını yazın...'}"
+              placeholder="${isListening ? 'Duyduğunuz kelimeyi yazın...' : (isTrToEn ? 'İngilizce kelimeyi yazın...' : 'Türkçe anlamını yazın...')}"
               class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base text-slate-900 transition-colors duration-150"
             />
           </div>
         `
         : '';
+
+      const cardContent = isListening
+        ? `
+          <div class="flex flex-col items-center justify-center gap-4">
+            <button
+              type="button"
+              onclick="PronunciationEngine.speak('${escapeJs(current.word)}', this)"
+              aria-label="Kelimeyi Dinle"
+              title="Kelimeyi Dinle"
+              class="speaker-btn inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-base sm:text-lg shadow-sm"
+            >
+              ${speakerSvg('w-6 h-6')}
+              <span>Dinle</span>
+            </button>
+          </div>
+
+          ${writingBox}
+        `
+        : `
+          <div class="flex items-center justify-center gap-3">
+            <h2 class="${isTrToEn ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'} font-extrabold tracking-tight text-slate-900 break-words">
+              ${escapeHtml(promptMain)}
+            </h2>
+            ${speakerButton}
+          </div>
+
+          ${promptSub}
+
+          ${writingBox}
+        `;
 
       const reviewOverlay = state.isReviewOpen ? renderReviewArea(current) : '';
 
@@ -4723,16 +4781,7 @@
             </div>
 
             <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm text-center space-y-4">
-              <div class="flex items-center justify-center gap-3">
-                <h2 class="${isTrToEn ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'} font-extrabold tracking-tight text-slate-900 break-words">
-                  ${escapeHtml(promptMain)}
-                </h2>
-                ${speakerButton}
-              </div>
-
-              ${promptSub}
-
-              ${writingBox}
+              ${cardContent}
             </div>
           </div>
 
@@ -4751,27 +4800,31 @@
     }
 
     function renderReviewArea(wordObj) {
+      const isAutoGraded = state.studyMode === 'writing' || state.studyMode === 'listening';
+      const isLastWord = state.currentIndex + 1 >= state.deck.length;
+
       let writingStatus = '';
-      if (state.studyMode === 'writing') {
+      if (isAutoGraded) {
         const typed = String(state.userAnswer || '').trim();
         if (typed) {
           writingStatus = state.autoMatch
             ? `
               <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
-                <div class="font-bold">Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
-                <div class="text-xs text-emerald-700 mt-0.5">Doğru karşılıkla eşleşti.</div>
+                <div class="font-bold">Doğru! Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
+                <div class="text-xs text-emerald-700 mt-0.5">Doğru sayacına eklendi.</div>
               </div>
             `
             : `
-              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
-                <div class="font-bold">Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
-                <div class="text-xs text-amber-700 mt-0.5">Tam eşleşme bulunamadı; aşağıdaki cevabı inceleyip seçim yapın.</div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm">
+                <div class="font-bold">Yanlış! Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
+                <div class="text-xs text-rose-700 mt-0.5">Yanlış sayacına eklendi. Aşağıdaki doğru cevabı inceleyin.</div>
               </div>
             `;
         } else {
           writingStatus = `
-            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">
-              Yanıt alanı boş bırakıldı.
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm">
+              <div class="font-bold">Yanlış! Yanıt alanı boş bırakıldı.</div>
+              <div class="text-xs text-rose-700 mt-0.5">Yanlış sayacına eklendi.</div>
             </div>
           `;
         }
@@ -4789,6 +4842,35 @@
           </div>
         `)
         .join('');
+
+      const footerButtons = isAutoGraded
+        ? `
+          <button
+            type="button"
+            onclick="advanceWord()"
+            class="w-full py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
+          >
+            ${isLastWord ? 'Özeti Gör' : 'Sonraki Kelime'}
+          </button>
+        `
+        : `
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="markWord(false)"
+              class="py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
+            >
+              Yanlış
+            </button>
+            <button
+              type="button"
+              onclick="markWord(true)"
+              class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
+            >
+              Doğru
+            </button>
+          </div>
+        `;
 
       return `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 screen-enter">
@@ -4829,21 +4911,8 @@
               </div>
             </div>
 
-            <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onclick="markWord(false)"
-                class="py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
-              >
-                Yanlış
-              </button>
-              <button
-                type="button"
-                onclick="markWord(true)"
-                class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
-              >
-                Doğru
-              </button>
+            <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200">
+              ${footerButtons}
             </div>
           </div>
         </div>
