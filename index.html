@@ -1,0 +1,5178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kelime Kasası" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="app-manifest" rel="manifest" />
+  <title>KELİME KASASI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Kaydırma çubuğu alanını sabitleyerek ekran geçişlerinde yatay sarsıntıyı önle */
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Yalnızca ekran değişimlerinde tetiklenen akıcı giriş animasyonu */
+    .screen-enter {
+      animation: screenEnter 0.16s ease-out forwards;
+    }
+
+    @keyframes screenEnter {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .speaker-btn {
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .speaker-btn:active {
+      transform: scale(0.93);
+    }
+
+    .speaker-btn.speaking {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    }
+
+    /* Barındırma servisinin (ship.page vb.) sonradan eklediği rozet/reklam kutularını gizle */
+    html > *:not(head):not(body),
+    body > *:not(#app):not(script):not(style) {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+  <div id="app" class="flex-1 flex flex-col w-full"></div>
+
+  <script>
+    /**
+     * 1. Ünite'den 15. Ünite'ye kadar tam 300 kelimelik VOCABULARY_DATA veri seti.
+     */
+    const VOCABULARY_DATA = [
+      // ==================== 1. ÜNİTE (1 - 20) ====================
+      {
+        id: 1,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "about",
+        pos: "adverb",
+        pronunciation: "ebaut",
+        meanings: ["[1] hakkında", "[2] yaklaşık", "[3] ilgili"],
+        examples: [
+          { en: "[1] Meggy knows a lot about food.", tr: "[1] Meggy yiyecekler hakkında çok şey biliyor." },
+          { en: "[2] The rate of inflation is at about 2.7 percent.", tr: "[2] Enflasyon oranı yaklaşık yüzde 2,7'de." },
+          { en: "[3] Leadership is about making right decisions at the right time.", tr: "[3] Liderlik, doğru zamanda doğru kararları almakla ilgilidir." }
+        ]
+      },
+      {
+        id: 2,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "absurd",
+        pos: "adjective",
+        pronunciation: "obsörd",
+        meanings: ["[1] gülünç", "[2] saçma"],
+        examples: [
+          { en: "[1] This dress may seem a little absurd at the party.", tr: "[1] Bu elbise partide biraz gülünç görünebilir." },
+          { en: "[2] Their demands for the wage increase are so absurd.", tr: "[2] Onların maaş artışı yönündeki talepleri çok saçma." }
+        ]
+      },
+      {
+        id: 3,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "accept",
+        pos: "verb",
+        pronunciation: "eksept",
+        meanings: ["[1] kabul etmek", "[2] kabullenmek"],
+        examples: [
+          { en: "[1] I don't think they would accept our offer.", tr: "[1] Ben onların teklifimizi kabul edeceğini sanmıyorum." },
+          { en: "[2] People often accept noise as part of city life.", tr: "[2] İnsanlar genellikle gürültüyü şehir hayatının parçası olarak kabullenirler." }
+        ]
+      },
+      {
+        id: 4,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "accident",
+        pos: "noun",
+        pronunciation: "eksıdınt",
+        meanings: ["[1] kaza"],
+        examples: [
+          { en: "[1] He had a serious car accident last week.", tr: "[1] O geçen hafta ciddi bir araba kazası geçirdi." }
+        ]
+      },
+      {
+        id: 5,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "account",
+        pos: "noun",
+        pronunciation: "ekaunt",
+        meanings: ["[1] hesap"],
+        examples: [
+          { en: "[1] Opening a bank account is not so difficult.", tr: "[1] Bir banka hesabı açmak çok zor değil." }
+        ]
+      },
+      {
+        id: 6,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "across",
+        pos: "adverb/preposition",
+        pronunciation: "ekros",
+        meanings: ["[1] karşısında", "[2] boyunca"],
+        examples: [
+          { en: "[1] I saw you across the street last night.", tr: "[1] Ben dün gece seni sokağın karşısında gördüm." },
+          { en: "[2] There was a deep crack across the ceiling.", tr: "[2] Tavan boyunca giden derin bir çatlak vardı." }
+        ]
+      },
+      {
+        id: 7,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "action",
+        pos: "noun",
+        pronunciation: "ekşın",
+        meanings: ["[1] hareket, eylem"],
+        examples: [
+          { en: "[1] As always, nobody can explain his extreme actions.", tr: "[1] Her zamanki gibi, hiç kimse onun uçarı hareketlerini açıklayamıyor." }
+        ]
+      },
+      {
+        id: 8,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "activate",
+        pos: "verb",
+        pronunciation: "ektıveyt",
+        meanings: ["[1] çalıştırmak", "[2] etkinleştirmek"],
+        examples: [
+          { en: "[1] Room cards activate the air conditioners in hotel rooms.", tr: "[1] Otel odalarındaki klimaları oda kartları çalıştırır." },
+          { en: "[2] You must activate your license before using the software.", tr: "[2] Yazılımı kullanmadan önce lisansını etkinleştirmelisin." }
+        ]
+      },
+      {
+        id: 9,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "administrator",
+        pos: "noun",
+        pronunciation: "edminıstreytır",
+        meanings: ["[1] yönetici, idareci"],
+        examples: [
+          { en: "[1] My father works as a hospital administrator this year.", tr: "[1] Babam bu yıl hastane yöneticisi olarak görev yapıyor." }
+        ]
+      },
+      {
+        id: 10,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "admit",
+        pos: "verb",
+        pronunciation: "edmit",
+        meanings: ["[1] kabul etmek", "[2] itiraf etmek"],
+        examples: [
+          { en: "[1] No organization has admitted responsibility for the bombing.", tr: "[1] Bombalamanın sorumluluğunu hiçbir örgüt kabul etmedi." },
+          { en: "[2] Peter admitted causing the accident.", tr: "[2] Peter kazaya sebep olduğunu itiraf etti." }
+        ]
+      },
+      {
+        id: 11,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "adult",
+        pos: "noun",
+        pronunciation: "ıdalt",
+        meanings: ["[1] yetişkin"],
+        examples: [
+          { en: "[1] David wants people to treat him like an adult.", tr: "[1] David insanların ona bir yetişkin gibi davranmasını istiyor." }
+        ]
+      },
+      {
+        id: 12,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "advantage",
+        pos: "noun",
+        pronunciation: "edventic",
+        meanings: ["[1] avantaj"],
+        examples: [
+          { en: "[1] Her family has social and economic advantage in many ways.", tr: "[1] Onun ailesi birçok açıdan sosyal ve ekonomik avantaja sahip." }
+        ]
+      },
+      {
+        id: 13,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "adventure",
+        pos: "noun",
+        pronunciation: "edvençır",
+        meanings: ["[1] macera"],
+        examples: [
+          { en: "[1] My grandfather used to tell stories about his adventures at sea.", tr: "[1] Büyükbabam denizdeki maceraları hakkında hikayeler anlatırdı." }
+        ]
+      },
+      {
+        id: 14,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "advertisement",
+        pos: "noun",
+        pronunciation: "edvırtayzmınt",
+        meanings: ["[1] reklam", "[2] ilan"],
+        examples: [
+          { en: "[1] The advertisement on TV deceived many people.", tr: "[1] Televizyondaki reklam pek çok kişiyi kandırdı." },
+          { en: "[2] They placed an advertisement in the local newspaper.", tr: "[2] Onlar yerel gazeteye bir ilan verdiler." }
+        ]
+      },
+      {
+        id: 15,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "advocate",
+        pos: "noun/verb",
+        pronunciation: "edvıkıt",
+        meanings: ["[1] avukat", "[2] savunmak"],
+        examples: [
+          { en: "[1] He was an advocate of the company a year ago.", tr: "[1] O bir yıl önce şirketin bir avukatıydı." },
+          { en: "[2] You shouldn't advocate violence under any circumstances.", tr: "[2] Hiçbir koşulda şiddeti savunmamalısınız." }
+        ]
+      },
+      {
+        id: 16,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "afford",
+        pos: "verb",
+        pronunciation: "ıford",
+        meanings: ["[1] maddi olarak karşılamak", "[2] tahammül etmek"],
+        examples: [
+          { en: "[1] They can't even afford a new refrigerator.", tr: "[1] Onlar yeni bir buzdolabını bile karşılayamıyorlar." },
+          { en: "[2] We can't afford to lose one more game.", tr: "[2] Bir maç daha kaybetmeye tahammül edemeyiz." }
+        ]
+      },
+      {
+        id: 17,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "afraid",
+        pos: "adjective",
+        pronunciation: "ıfreyd",
+        meanings: ["[1] korkmuş"],
+        examples: [
+          { en: "[1] She didn't seem afraid at all.", tr: "[1] O hiç de korkmuş görünmüyordu." }
+        ]
+      },
+      {
+        id: 18,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "after",
+        pos: "preposition",
+        pronunciation: "aftır",
+        meanings: ["[1] ...' dan sonra", "[2] peşinde"],
+        examples: [
+          { en: "[1] I drank a cup of coffee after breakfast.", tr: "[1] Ben kahvaltıdan sonra bir fincan kahve içtim." },
+          { en: "[2] He walked out, and Louise went after him.", tr: "[2] O dışarı çıktı, Louise de onun peşinden gitti." }
+        ]
+      },
+      {
+        id: 19,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "afterwards",
+        pos: "adverb",
+        pronunciation: "afterwırdz",
+        meanings: ["[1] ondan sonra, daha sonra"],
+        examples: [
+          { en: "[1] David was taken to hospital but he died afterwards.", tr: "[1] David hastaneye kaldırıldı ama daha sonra hayatını kaybetti." }
+        ]
+      },
+      {
+        id: 20,
+        unitNum: 1,
+        unit: "1. ÜNİTE",
+        word: "against",
+        pos: "preposition",
+        pronunciation: "egenst",
+        meanings: ["[1] karşı, aleyhinde", "[2] ... 'ya yaslanmış, değen"],
+        examples: [
+          { en: "[1] Every council member voted against the proposal.", tr: "[1] Konsey üyelerinin hepsi teklifin aleyhinde oy kullandı." },
+          { en: "[2] There was a ladder against the wall.", tr: "[2] Duvara yaslanmış bir merdiven vardı." }
+        ]
+      },
+
+      // ==================== 2. ÜNİTE (21 - 40) ====================
+      {
+        id: 21,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "age",
+        pos: "noun/verb",
+        pronunciation: "eyc",
+        meanings: ["[1] yaş", "[2] yaşlanmak"],
+        examples: [
+          { en: "[1] My father retired at the age of 65.", tr: "[1] Babam 65 yaşında emekli oldu." },
+          { en: "[2] I couldn't believe how much she had aged.", tr: "[2] Ben onun ne kadar yaşlandığına inanamadım." }
+        ]
+      },
+      {
+        id: 22,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "aggressive",
+        pos: "adjective",
+        pronunciation: "egresiv",
+        meanings: ["[1] agresif, sinirli"],
+        examples: [
+          { en: "[1] Some children may become much more aggressive than others.", tr: "[1] Bazı çocuklar diğerlerinden çok daha agresif olabiliyor." }
+        ]
+      },
+      {
+        id: 23,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "agreement",
+        pos: "noun",
+        pronunciation: "egrimınt",
+        meanings: ["[1] anlaşma"],
+        examples: [
+          { en: "[1] The two countries signed a truce agreement yesterday.", tr: "[1] İki ülke dün bir ateşkes anlaşması imzaladı." }
+        ]
+      },
+      {
+        id: 24,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "ahead",
+        pos: "adverb",
+        pronunciation: "eheed",
+        meanings: ["[1] önde, ileride", "[2] gelecekte"],
+        examples: [
+          { en: "[1] The road ahead was blocked by the fallen trees.", tr: "[1] Önümüzdeki yol devrilen ağaçlarla kapanmıştı." },
+          { en: "[2] There will be difficult and challenging days ahead.", tr: "[2] Gelecekte zorlu ve uğraştırıcı günler olacak." }
+        ]
+      },
+      {
+        id: 25,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "air",
+        pos: "noun (Uncountable)",
+        pronunciation: "eer",
+        meanings: ["[1] hava"],
+        examples: [
+          { en: "[1] Michael opened the window to get some fresh air.", tr: "[1] Michael temiz hava almak için pencereyi açtı." }
+        ]
+      },
+      {
+        id: 26,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "airline",
+        pos: "noun",
+        pronunciation: "eerlayn",
+        meanings: ["[1] hava yolu şirketi"],
+        examples: [
+          { en: "[1] Airbus A320 is a very popular airplane among airlines.", tr: "[1] Airbus A320 hava yolu şirketleri arasında çok popüler bir uçaktır." }
+        ]
+      },
+      {
+        id: 27,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "airport",
+        pos: "noun",
+        pronunciation: "eerport",
+        meanings: ["[1] havaalanı"],
+        examples: [
+          { en: "[1] JFK is one of the busiest airports in the world.", tr: "[1] JFK dünyadaki en yoğun havaalanlarından biridir." }
+        ]
+      },
+      {
+        id: 28,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "aisle",
+        pos: "noun",
+        pronunciation: "ayl",
+        meanings: ["[1] koridor"],
+        examples: [
+          { en: "[1] Would you like a window seat or an aisle seat?", tr: "[1] Pencere kenarı mı yoksa koridor kenarı mı koltuk istersiniz?" }
+        ]
+      },
+      {
+        id: 29,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "alcohol",
+        pos: "noun (Uncountable)",
+        pronunciation: "alkıhol",
+        meanings: ["[1] alkol"],
+        examples: [
+          { en: "[1] The rate of tax on alcohol is higher than the price of alcohol.", tr: "[1] Alkoldeki vergi oranı, alkolün fiyatından daha yüksektir." }
+        ]
+      },
+      {
+        id: 30,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "almost",
+        pos: "adverb",
+        pronunciation: "olmost",
+        meanings: ["[1] neredeyse, hemen hemen"],
+        examples: [
+          { en: "[1] Lisa and Jeff had been dating for almost three years.", tr: "[1] Lisa ve Jeff neredeyse üç yıldır çıkmaktaydı." }
+        ]
+      },
+      {
+        id: 31,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "alone",
+        pos: "adjective",
+        pronunciation: "eloon",
+        meanings: ["[1] yalnız, tek başına"],
+        examples: [
+          { en: "[1] Susan was sitting alone at a table reading a newspaper.", tr: "[1] Susan masada tek başına oturmuş gazete okuyordu." }
+        ]
+      },
+      {
+        id: 32,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "among",
+        pos: "preposition",
+        pronunciation: "emong",
+        meanings: ["[1] arasında"],
+        examples: [
+          { en: "[1] After many years, Phil was among friends again.", tr: "[1] Uzun yıllar sonra Phil tekrar arkadaşlarının arasındaydı." }
+        ]
+      },
+      {
+        id: 33,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "anger",
+        pos: "noun/verb (Uncountable)",
+        pronunciation: "engır",
+        meanings: ["[1] sinir, öfke", "[2] sinirlendirmek"],
+        examples: [
+          { en: "[1] The teacher struggled to control her anger.", tr: "[1] Öğretmen öfkesini kontrol etmeye çalıştı." },
+          { en: "[2] What angered me most was his carelessness.", tr: "[2] Beni en çok kızdıran şey onun umursamazlığı oldu." }
+        ]
+      },
+      {
+        id: 34,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "angry",
+        pos: "adjective",
+        pronunciation: "engri",
+        meanings: ["[1] kızgın, sinirli"],
+        examples: [
+          { en: "[1] Are you angry with me for some reason?", tr: "[1] Bir sebepten ötürü bana kızgın mısın?" }
+        ]
+      },
+      {
+        id: 35,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "animal",
+        pos: "noun",
+        pronunciation: "enımıl",
+        meanings: ["[1] hayvan"],
+        examples: [
+          { en: "[1] Are there any wild animals in this area?", tr: "[1] Bu bölgede hiç vahşi hayvan var mı?" }
+        ]
+      },
+      {
+        id: 36,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "ankle",
+        pos: "noun",
+        pronunciation: "enkıl",
+        meanings: ["[1] ayak bileği"],
+        examples: [
+          { en: "[1] John twisted his ankle badly.", tr: "[1] John ayak bileğini kötü şekilde burktu." }
+        ]
+      },
+      {
+        id: 37,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "answer",
+        pos: "noun/verb",
+        pronunciation: "ensır",
+        meanings: ["[1] cevap", "[2] cevaplamak"],
+        examples: [
+          { en: "[1] Robert left the room without waiting for the answer.", tr: "[1] Robert cevabı beklemeksizin odayı terk etti." },
+          { en: "[2] The president paused before answering the question.", tr: "[2] Başkan soruyu cevaplamadan önce duraksadı." }
+        ]
+      },
+      {
+        id: 38,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "anyway",
+        pos: "adverb",
+        pronunciation: "eniwey",
+        meanings: ["[1] zaten", "[2] her neyse", "[3] yine de"],
+        examples: [
+          { en: "[1] I didn't really like her anyway.", tr: "[1] Ben zaten onu pek sevmemiştim." },
+          { en: "[2] Anyway, you're staying here today, right?", tr: "[2] Her neyse, bugün burada kalıyorsun, değil mi?" },
+          { en: "[3] He wasn't qualified but he got the job anyway.", tr: "[3] O nitelikli değildi ama yine de işe girdi." }
+        ]
+      },
+      {
+        id: 39,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "apart",
+        pos: "adverb",
+        pronunciation: "ıpart",
+        meanings: ["[1] ayrı"],
+        examples: [
+          { en: "[1] The police keep rival supporters apart at games.", tr: "[1] Polisler rakip taraftarları maçlarda ayrı tutar." }
+        ]
+      },
+      {
+        id: 40,
+        unitNum: 2,
+        unit: "2. ÜNİTE",
+        word: "apologize",
+        pos: "verb",
+        pronunciation: "epalıcayz",
+        meanings: ["[1] özür dilemek"],
+        examples: [
+          { en: "[1] The government apologized to the families of the victims.", tr: "[1] Hükümet, kurbanların ailelerinden özür diledi." }
+        ]
+      },
+
+      // ==================== 3. ÜNİTE (41 - 60) ====================
+      {
+        id: 41,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "archaeology",
+        pos: "noun (Uncountable)",
+        pronunciation: "arkialıci",
+        meanings: ["[1] arkeoloji"],
+        examples: [
+          { en: "[1] The archaeology department of the university will organize the excavation.", tr: "[1] Üniversitenin arkeoloji bölümü kazıyı organize edecek." }
+        ]
+      },
+      {
+        id: 42,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "area",
+        pos: "noun",
+        pronunciation: "eria",
+        meanings: ["[1] alan"],
+        examples: [
+          { en: "[1] This is one of the mountainous areas of Europe.", tr: "[1] Burası Avrupa'nın dağlık alanlarından biridir." }
+        ]
+      },
+      {
+        id: 43,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "arm",
+        pos: "noun/verb",
+        pronunciation: "arm",
+        meanings: ["[1] kol", "[2] silah (Çoğul)", "[3] silahlandırmak"],
+        examples: [
+          { en: "[1] Ed was carrying something under his right arm.", tr: "[1] Ed sağ kolunun altında bir şey taşıyordu." },
+          { en: "[2] The terrorist group had access to arms.", tr: "[2] Terörist grubun silahlara erişimi vardı." },
+          { en: "[3] The local farmers armed themselves.", tr: "[3] Yerel çiftçiler kendilerini silahlandırdı." }
+        ]
+      },
+      {
+        id: 44,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "around",
+        pos: "preposition",
+        pronunciation: "eraun",
+        meanings: ["[1] buralarda", "[2] etrafına", "[3] civarında"],
+        examples: [
+          { en: "[1] They live somewhere around here.", tr: "[1] Onlar buralarda bir yerde yaşıyor." },
+          { en: "[2] The Romans built a wall around the city.", tr: "[2] Romalılar şehrin etrafına bir duvar ördüler." },
+          { en: "[3] The project will cost around 3 million Dollars.", tr: "[3] Proje 3 milyon Dolar civarına mal olacak." }
+        ]
+      },
+      {
+        id: 45,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "arrow",
+        pos: "noun",
+        pronunciation: "aro",
+        meanings: ["[1] ok"],
+        examples: [
+          { en: "[1] A series of arrows points the way to the cave.", tr: "[1] Bir dizi ok mağaraya giden yolu gösteriyor." }
+        ]
+      },
+      {
+        id: 46,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "art",
+        pos: "noun (Uncountable)",
+        pronunciation: "art",
+        meanings: ["[1] sanat"],
+        examples: [
+          { en: "[1] The students visited The Museum of Modern Art in New York.", tr: "[1] Öğrenciler New York'taki Modern Sanat Müzesini gezdiler." }
+        ]
+      },
+      {
+        id: 47,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "ash",
+        pos: "noun",
+        pronunciation: "eş",
+        meanings: ["[1] kül"],
+        examples: [
+          { en: "[1] Sally brushed the cigarette ash from her sleeve.", tr: "[1] Sally sigara küllerini kolundan silkeledi." }
+        ]
+      },
+      {
+        id: 48,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "ask",
+        pos: "verb",
+        pronunciation: "esk",
+        meanings: ["[1] sormak", "[2] istemek"],
+        examples: [
+          { en: "[1] She was asking too many questions.", tr: "[1] O çok fazla soru soruyordu." },
+          { en: "[2] We had to ask him to leave.", tr: "[2] Ondan gitmesini istemek zorunda kaldık." }
+        ]
+      },
+      {
+        id: 49,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "attack",
+        pos: "noun/verb",
+        pronunciation: "eteek",
+        meanings: ["[1] saldırı", "[2] saldırmak"],
+        examples: [
+          { en: "[1] The attack took place on Thursday.", tr: "[1] Saldırı perşembe günü yaşandı." },
+          { en: "[2] The robbers attacked the security guards.", tr: "[2] Soyguncular güvenlik görevlilerine saldırdılar." }
+        ]
+      },
+      {
+        id: 50,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "attic",
+        pos: "noun",
+        pronunciation: "eatik",
+        meanings: ["[1] çatı katı, çatı arası"],
+        examples: [
+          { en: "[1] There was a vintage chair in the attic.", tr: "[1] Çatı arasında nostaljik bir sandalye vardı." }
+        ]
+      },
+      {
+        id: 51,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "autopsy",
+        pos: "noun",
+        pronunciation: "ootopsi",
+        meanings: ["[1] otopsi"],
+        examples: [
+          { en: "[1] The autopsy report gave the cause of death as poisoning.", tr: "[1] Otopsi raporu ölüm sebebini zehirlenme olarak verdi." }
+        ]
+      },
+      {
+        id: 52,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "awake",
+        pos: "adjective/verb (awake-awoke-awoken)",
+        pronunciation: "eweyk",
+        meanings: ["[1] uyanık", "[2] uyanmak"],
+        examples: [
+          { en: "[1] The coffee kept me awake all night.", tr: "[1] Kahve beni bütün gece uyanık tuttu." },
+          { en: "[2] I awoke to the sound of the birds in the trees.", tr: "[2] Ben ağaçlardaki kuşların sesine uyandım." }
+        ]
+      },
+      {
+        id: 53,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "away",
+        pos: "adverb",
+        pronunciation: "ewey",
+        meanings: ["[1] uzakta", "[2] uzağa"],
+        examples: [
+          { en: "[1] Kyiv is only 20 kilometers away from here.", tr: "[1] Kiev buradan yalnızca 20 kilometre uzakta." },
+          { en: "[2] Ted walked away from the burning car.", tr: "[2] Ted yanan arabadan uzağa doğru yürüdü." }
+        ]
+      },
+      {
+        id: 54,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "awful",
+        pos: "adjective",
+        pronunciation: "oofıl",
+        meanings: ["[1] berbat"],
+        examples: [
+          { en: "[1] The weather was awful that day.", tr: "[1] O gün hava berbattı." }
+        ]
+      },
+      {
+        id: 55,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "baby",
+        pos: "noun/adjective",
+        pronunciation: "beybi",
+        meanings: ["[1] bebek", "[2] yavru"],
+        examples: [
+          { en: "[1] I need to take care of my baby all day.", tr: "[1] Benim bütün gün bebeğimle ilgilenmem gerekiyor." },
+          { en: "[2] The baby elephant looked so cute.", tr: "[2] Yavru fil çok şirin görünüyordu." }
+        ]
+      },
+      {
+        id: 56,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "baby-sit",
+        pos: "verb",
+        pronunciation: "beybi sit",
+        meanings: ["[1] çocuk bakıcılığı yapmak"],
+        examples: [
+          { en: "[1] I'll ask Jane to babysit on Wednesday night.", tr: "[1] Çarşamba gecesi Jane'den çocuk bakıcılığı yapmasını isteyeceğim." }
+        ]
+      },
+      {
+        id: 57,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "back",
+        pos: "adverb/noun",
+        pronunciation: "bek",
+        meanings: ["[1] geri", "[2] arka", "[3] sırt"],
+        examples: [
+          { en: "[1] I went back to bed after breakfast.", tr: "[1] Kahvaltıdan sonra yatağa geri döndüm." },
+          { en: "[2] Sue put her hands on the back of her head.", tr: "[2] Sue ellerini başının arkasına koydu." },
+          { en: "[3] The musician turned her back to the audience.", tr: "[3] Müzisyen seyircilere sırtını döndü." }
+        ]
+      },
+      {
+        id: 58,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "backgammon",
+        pos: "noun",
+        pronunciation: "bekgamın",
+        meanings: ["[1] tavla"],
+        examples: [
+          { en: "[1] The kids were playing backgammon on the sofa.", tr: "[1] Çocuklar kanepede tavla oynuyordu." }
+        ]
+      },
+      {
+        id: 59,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "bag",
+        pos: "noun",
+        pronunciation: "beg",
+        meanings: ["[1] çanta", "[2] poşet"],
+        examples: [
+          { en: "[1] Don't leave your bag in the car.", tr: "[1] Çantanı arabada bırakma." },
+          { en: "[2] Place the shopping bags in the back of the car.", tr: "[2] Alışveriş poşetlerini arabanın arkasına yerleştir." }
+        ]
+      },
+      {
+        id: 60,
+        unitNum: 3,
+        unit: "3. ÜNİTE",
+        word: "balance",
+        pos: "noun/verb (Uncountable)",
+        pronunciation: "belıns",
+        meanings: ["[1] denge", "[2] dengelemek"],
+        examples: [
+          { en: "[1] I lost my balance and fell on my face.", tr: "[1] Dengemi yitirdim ve yüzümün üstüne düştüm." },
+          { en: "[2] A little sugar will balance the taste of the lemonade.", tr: "[2] Bir miktar şeker limonatanın tadını dengeleyecektir." }
+        ]
+      },
+
+      // ==================== 4. ÜNİTE (61 - 80) ====================
+      {
+        id: 61,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bald",
+        pos: "adjective",
+        pronunciation: "bold",
+        meanings: ["[1] kel"],
+        examples: [
+          { en: "[1] Alfred became bald in his mid-thirties.", tr: "[1] Alfred otuzlu yaşlarının ortasında kel oldu." }
+        ]
+      },
+      {
+        id: 62,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bandage",
+        pos: "noun/verb",
+        pronunciation: "bendic",
+        meanings: ["[1] bandaj", "[2] bandaj yapmak"],
+        examples: [
+          { en: "[1] We put a bandage on his knee.", tr: "[1] Biz onun dizinin üstüne bandaj yaptık." },
+          { en: "[2] We should bandage your wound immediately.", tr: "[2] Derhal yarana bandaj yapmalıyız." }
+        ]
+      },
+      {
+        id: 63,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bank",
+        pos: "noun",
+        pronunciation: "benk",
+        meanings: ["[1] banka", "[2] kıyı (Nehir, ırmak vb. kıyısı)"],
+        examples: [
+          { en: "[1] You should put your savings in a bank.", tr: "[1] Birikimlerini bankaya yatırmalısın." },
+          { en: "[2] Let's meet on the river bank this afternoon.", tr: "[2] Bu öğleden sonra nehir kıyısında buluşalım." }
+        ]
+      },
+      {
+        id: 64,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "basement",
+        pos: "noun",
+        pronunciation: "beysmınt",
+        meanings: ["[1] bodrum"],
+        examples: [
+          { en: "[1] There was an old washing machine in the basement.", tr: "[1] Bodrumda eski bir çamaşır makinesi vardı." }
+        ]
+      },
+      {
+        id: 65,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bathrobe",
+        pos: "noun",
+        pronunciation: "bethrob",
+        meanings: ["[1] bornoz"],
+        examples: [
+          { en: "[1] Mary hung her bathrobe on the hook near the door.", tr: "[1] Mary bornozunu kapının yanındaki kancaya astı." }
+        ]
+      },
+      {
+        id: 66,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bathroom",
+        pos: "noun",
+        pronunciation: "bethrum",
+        meanings: ["[1] banyo", "[2] tuvalet"],
+        examples: [
+          { en: "[1] They turned the pantry into a bathroom.", tr: "[1] Onlar kileri banyoya dönüştürdüler." },
+          { en: "[2] May I use the bathroom?", tr: "[2] Tuvaleti kullanabilir miyim?" }
+        ]
+      },
+      {
+        id: 67,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "battery",
+        pos: "noun",
+        pronunciation: "betıri",
+        meanings: ["[1] akü", "[2] pil"],
+        examples: [
+          { en: "[1] The car's battery is completely flat.", tr: "[1] Arabanın aküsü tamamen bitik." },
+          { en: "[2] When the red light comes on, you should recharge the battery.", tr: "[2] Kırmızı ışık yandığında pili şarj etmelisiniz." }
+        ]
+      },
+      {
+        id: 68,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bean",
+        pos: "noun",
+        pronunciation: "biin",
+        meanings: ["[1] fasulye", "[2] çekirdek (Kahve, kakao vb. çekirdeği)"],
+        examples: [
+          { en: "[1] I like chicken with rice and green beans.", tr: "[1] Ben tavuğu pilav ve yeşil fasulyeyle severim." },
+          { en: "[2] They grind beans to make coffee.", tr: "[2] Kahve yapmak için çekirdekleri öğütürler." }
+        ]
+      },
+      {
+        id: 69,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "beard",
+        pos: "noun",
+        pronunciation: "biırd",
+        meanings: ["[1] sakal"],
+        examples: [
+          { en: "[1] My husband decided to grow a beard.", tr: "[1] Kocam sakal bırakmaya karar verdi." }
+        ]
+      },
+      {
+        id: 70,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "become",
+        pos: "verb (become-became-become)",
+        pronunciation: "bikam",
+        meanings: ["[1] olmak", "[2] haline gelmek"],
+        examples: [
+          { en: "[1] Charles became king at the age of 44.", tr: "[1] Charles 44 yaşında kral oldu." },
+          { en: "[2] Pollution from cars has become a major problem.", tr: "[2] Arabalardan kaynaklı kirlilik büyük bir sorun haline geldi." }
+        ]
+      },
+      {
+        id: 71,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "bedroom",
+        pos: "noun",
+        pronunciation: "bedrum",
+        meanings: ["[1] yatak odası"],
+        examples: [
+          { en: "[1] The new apartment has three bedrooms.", tr: "[1] Yeni dairenin üç tane yatak odası var." }
+        ]
+      },
+      {
+        id: 72,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "beer",
+        pos: "noun (Uncountable)",
+        pronunciation: "biır",
+        meanings: ["[1] bira"],
+        examples: [
+          { en: "[1] Steve makes his own beer at home.", tr: "[1] Steve evde kendi birasını yapıyor." }
+        ]
+      },
+      {
+        id: 73,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "behind",
+        pos: "preposition",
+        pronunciation: "bihaynd",
+        meanings: ["[1] arkasında", "[2] arkasına"],
+        examples: [
+          { en: "[1] There is someone behind the curtain.", tr: "[1] Perdenin arkasında birisi var." },
+          { en: "[2] You can put a pillow behind your head.", tr: "[2] Kafanın arkasına bir yastık koyabilirsin." }
+        ]
+      },
+      {
+        id: 74,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "believe",
+        pos: "verb",
+        pronunciation: "biliv",
+        meanings: ["[1] inanmak"],
+        examples: [
+          { en: "[1] I don't believe in ghosts.", tr: "[1] Ben hayaletlere inanmam." }
+        ]
+      },
+      {
+        id: 75,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "belong",
+        pos: "verb",
+        pronunciation: "bilong",
+        meanings: ["[1] ait olmak"],
+        examples: [
+          { en: "[1] The footprints belong to a male.", tr: "[1] Ayak izleri bir erkeğe ait." }
+        ]
+      },
+      {
+        id: 76,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "below",
+        pos: "preposition",
+        pronunciation: "bilo",
+        meanings: ["[1] altında", "[2] aşağısında"],
+        examples: [
+          { en: "[1] Some insects live below ground.", tr: "[1] Bazı böcekler yerin altında yaşar." },
+          { en: "[2] They camped a few hundred meters below the summit.", tr: "[2] Onlar zirvenin birkaç yüz metre aşağısında kamp kurdular." }
+        ]
+      },
+      {
+        id: 77,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "beneath",
+        pos: "preposition",
+        pronunciation: "binith",
+        meanings: ["[1] altında"],
+        examples: [
+          { en: "[1] The children spent some time sitting beneath the trees.", tr: "[1] Çocuklar ağaçların altında oturarak biraz vakit geçirdiler." }
+        ]
+      },
+      {
+        id: 78,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "best",
+        pos: "adjective/noun",
+        pronunciation: "best",
+        meanings: ["[1] en iyi"],
+        examples: [
+          { en: "[1] Jack Nicholson won the best actor award.", tr: "[1] Jack Nicholson en iyi aktör ödülünü kazandı." },
+          { en: "[2] We offer only the best to our clients.", tr: "[2] Biz müşterilerimize yalnızca en iyisini sunarız." }
+        ]
+      },
+      {
+        id: 79,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "between",
+        pos: "preposition",
+        pronunciation: "bitwiin",
+        meanings: ["[1] arasında"],
+        examples: [
+          { en: "[1] The project will cost between eight and ten million dollars.", tr: "[1] Projenin sekiz ila on milyon dolar arasında maliyeti olacak." }
+        ]
+      },
+      {
+        id: 80,
+        unitNum: 4,
+        unit: "4. ÜNİTE",
+        word: "binoculars",
+        pos: "noun (Plural)",
+        pronunciation: "binokulırz",
+        meanings: ["[1] dürbün"],
+        examples: [
+          { en: "[1] You will need binoculars to see the target.", tr: "[1] Hedefi görmek için dürbüne ihtiyacınız olacak." }
+        ]
+      },
+
+      // ==================== 5. ÜNİTE (81 - 100) ====================
+      {
+        id: 81,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bite",
+        pos: "verb/noun (bite-bit-bitten)",
+        pronunciation: "bayt",
+        meanings: ["[1] ısırmak", "[2] ısırık, lokma"],
+        examples: [
+          { en: "[1] The dog may bite him if he comes closer.", tr: "[1] Eğer o yaklaşırsa köpek onu ısırabilir." },
+          { en: "[2] May I take a bite of your sandwich?", tr: "[2] Sandviçinden bir lokma alabilir miyim?" }
+        ]
+      },
+      {
+        id: 82,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "blanket",
+        pos: "noun/verb",
+        pronunciation: "blenkıt",
+        meanings: ["[1] battaniye", "[2] örtmek, kaplamak"],
+        examples: [
+          { en: "[1] The refugees need extra blankets.", tr: "[1] Sığınmacıların ilave battaniyelere ihtiyaçları var." },
+          { en: "[2] The snow blanketed the mountains around.", tr: "[2] Kar çevredeki dağları kapladı." }
+        ]
+      },
+      {
+        id: 83,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "blood",
+        pos: "noun (Uncountable)",
+        pronunciation: "blad",
+        meanings: ["[1] kan"],
+        examples: [
+          { en: "[1] They will perform a blood test to determine the father.", tr: "[1] Babayı belirlemek için kan testi yapacaklar." }
+        ]
+      },
+      {
+        id: 84,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "boar",
+        pos: "noun",
+        pronunciation: "boor",
+        meanings: ["[1] yaban domuzu"],
+        examples: [
+          { en: "[1] The boars were sleeping behind a large tree.", tr: "[1] Yaban domuzları büyük bir ağacın arkasında uyuyordu." }
+        ]
+      },
+      {
+        id: 85,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "body",
+        pos: "noun",
+        pronunciation: "badi",
+        meanings: ["[1] vücut", "[2] ceset"],
+        examples: [
+          { en: "[1] The largest organ in the body is the liver.", tr: "[1] Vücuttaki en büyük organ karaciğerdir." },
+          { en: "[2] The hunters found a body in the woods.", tr: "[2] Avcılar ormanda bir ceset buldular." }
+        ]
+      },
+      {
+        id: 86,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bomb",
+        pos: "noun",
+        pronunciation: "bom",
+        meanings: ["[1] bomba"],
+        examples: [
+          { en: "[1] The bomb went off at 10:30 in the morning.", tr: "[1] Bomba sabahleyin 10:30'da patladı." }
+        ]
+      },
+      {
+        id: 87,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "book",
+        pos: "noun/verb",
+        pronunciation: "buk",
+        meanings: ["[1] kitap", "[2] rezerve etmek"],
+        examples: [
+          { en: "[1] 'Robinson Crusoe' is one of the most famous books in the world.", tr: "[1] \"Robinson Crusoe\" dünyadaki en ünlü kitaplardan biridir." },
+          { en: "[2] To get tickets, you have to book in advance.", tr: "[2] Bilet almak için önceden rezerve etmelisin." }
+        ]
+      },
+      {
+        id: 88,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bookcase",
+        pos: "noun",
+        pronunciation: "bukkeys",
+        meanings: ["[1] kitaplık"],
+        examples: [
+          { en: "[1] There were wooden bookcases all over the room.", tr: "[1] Odanın her tarafında ahşap kitaplıklar vardı." }
+        ]
+      },
+      {
+        id: 89,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "borrow",
+        pos: "verb",
+        pronunciation: "baro",
+        meanings: ["[1] ödünç almak"],
+        examples: [
+          { en: "[1] William borrowed $5,000 from his father.", tr: "[1] William babasından $5.000 ödünç aldı." }
+        ]
+      },
+      {
+        id: 90,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "boss",
+        pos: "noun",
+        pronunciation: "bas",
+        meanings: ["[1] patron"],
+        examples: [
+          { en: "[1] She hopes, someday she will be her own boss.", tr: "[1] O bir gün kendi işinin patronu olmayı umuyor." }
+        ]
+      },
+      {
+        id: 91,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bottle",
+        pos: "noun/verb",
+        pronunciation: "badıl",
+        meanings: ["[1] şişe", "[2] şişelemek"],
+        examples: [
+          { en: "[1] There were two empty bottles on the table.", tr: "[1] Masanın üstünde iki boş şişe vardı." },
+          { en: "[2] Jam needs to be bottled hot.", tr: "[2] Reçelin sıcakken şişelenmesi lazım." }
+        ]
+      },
+      {
+        id: 92,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bottom",
+        pos: "noun",
+        pronunciation: "batım",
+        meanings: ["[1] dip, alt"],
+        examples: [
+          { en: "[1] Answers are at the bottom of each page.", tr: "[1] Cevaplar her sayfanın altındadır." }
+        ]
+      },
+      {
+        id: 93,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "box",
+        pos: "noun/verb",
+        pronunciation: "baks",
+        meanings: ["[1] kutu", "[2] boks yapmak"],
+        examples: [
+          { en: "[1] We need lots of boxes to put the books.", tr: "[1] Kitapları koymak için çok kutuya ihtiyacımız var." },
+          { en: "[2] At school I boxed and played tennis.", tr: "[2] Ben okuldayken boks yaptım ve tenis oynadım." }
+        ]
+      },
+      {
+        id: 94,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bracelet",
+        pos: "noun",
+        pronunciation: "breyslıt",
+        meanings: ["[1] bilezik"],
+        examples: [
+          { en: "[1] There are a dozen of golden bracelets on her wrists.", tr: "[1] Onun bileklerinde bir düzine altın bilezik var." }
+        ]
+      },
+      {
+        id: 95,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "brain",
+        pos: "noun",
+        pronunciation: "breyn",
+        meanings: ["[1] beyin"],
+        examples: [
+          { en: "[1] Messages from the brain are sent to the nervous system.", tr: "[1] Beyinden gelen mesajlar sinir sistemine gönderilir." }
+        ]
+      },
+      {
+        id: 96,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "break",
+        pos: "verb/noun (break-broke-broken)",
+        pronunciation: "breyk",
+        meanings: ["[1] kırmak", "[2] bozmak", "[3] mola"],
+        examples: [
+          { en: "[1] The thief broke the glass and then escaped.", tr: "[1] Hırsız camı kırdı ve sonra da kaçtı." },
+          { en: "[2] They broke the device while trying to fix it.", tr: "[2] Cihazı tamir etmeye çalışırken bozdular." },
+          { en: "[3] The workers need a break for a day.", tr: "[3] İşçilerin bir günlük bir molaya ihtiyacı var." }
+        ]
+      },
+      {
+        id: 97,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "breakfast",
+        pos: "noun",
+        pronunciation: "brekfıst",
+        meanings: ["[1] kahvaltı"],
+        examples: [
+          { en: "[1] We had breakfast on the balcony this morning.", tr: "[1] Biz bu sabah kahvaltıyı balkonda yaptık." }
+        ]
+      },
+      {
+        id: 98,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "brick",
+        pos: "noun",
+        pronunciation: "brik",
+        meanings: ["[1] tuğla", "[2] blok, kalıp"],
+        examples: [
+          { en: "[1] James built a wall out of bricks.", tr: "[1] James tuğlalardan bir duvar inşa etti." },
+          { en: "[2] Ashley ate a whole brick of ice cream.", tr: "[2] Ashley bir kalıp dondurmanın tamamını yedi." }
+        ]
+      },
+      {
+        id: 99,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bridge",
+        pos: "noun/verb",
+        pronunciation: "bric",
+        meanings: ["[1] köprü", "[2] köprü kurmak"],
+        examples: [
+          { en: "[1] They waited under the railway bridge.", tr: "[1] Onlar demir yolu köprüsünün altında beklediler." },
+          { en: "[2] This invention will bridge between different generations.", tr: "[2] Bu icat, farklı kuşaklar arasında köprü kuracak." }
+        ]
+      },
+      {
+        id: 100,
+        unitNum: 5,
+        unit: "5. ÜNİTE",
+        word: "bright",
+        pos: "adjective",
+        pronunciation: "brayt",
+        meanings: ["[1] parlak", "[2] zeki"],
+        examples: [
+          { en: "[1] There are lots of people with bright ideas.", tr: "[1] Parlak fikirli çok insan var." },
+          { en: "[2] He is brighter than an average person.", tr: "[2] O ortalama bir kişiden daha zeki." }
+        ]
+      },
+
+      // ==================== 6. ÜNİTE (101 - 120) ====================
+      {
+        id: 101,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "bring",
+        pos: "verb (bring-brought-brought)",
+        pronunciation: "bring",
+        meanings: ["[1] getirmek"],
+        examples: [
+          { en: "[1] Don't forget to bring an apron to protect your clothes.", tr: "[1] Giysilerinizi korumak için önlük getirmeyi unutmayın." }
+        ]
+      },
+      {
+        id: 102,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "broken",
+        pos: "adjective",
+        pronunciation: "brokın",
+        meanings: ["[1] bozuk", "[2] kırık"],
+        examples: [
+          { en: "[1] The radio was already broken when I found it.", tr: "[1] Ben onu bulduğumda radyo zaten bozuktu." },
+          { en: "[2] Mind the broken glass on the floor.", tr: "[2] Yerdeki kırık cama dikkat edin." }
+        ]
+      },
+      {
+        id: 103,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "bucket",
+        pos: "noun",
+        pronunciation: "bakıt",
+        meanings: ["[1] kova"],
+        examples: [
+          { en: "[1] The gardener threw a bucket of water over them.", tr: "[1] Bahçıvan onların üstüne bir kova dolusu su boca etti." }
+        ]
+      },
+      {
+        id: 104,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "build",
+        pos: "verb (build-built-built)",
+        pronunciation: "bild",
+        meanings: ["[1] inşa etmek"],
+        examples: [
+          { en: "[1] The road took many years to build.", tr: "[1] Yolu inşa etmek uzun seneler aldı." }
+        ]
+      },
+      {
+        id: 105,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "burn",
+        pos: "verb/noun (British: burn-burnt-burnt)",
+        pronunciation: "börn",
+        meanings: ["[1] yakmak", "[2] yanmak", "[3] yanık"],
+        examples: [
+          { en: "[1] Protesters burned a building downtown.", tr: "[1] Göstericiler şehir merkezindeki bir binayı yaktılar." },
+          { en: "[2] One of the vehicles was still burning.", tr: "[2] Taşıtlardan biri hâlen yanıyordu." },
+          { en: "[3] There were burn marks on her arms.", tr: "[3] Onun kollarında yanık izleri vardı." }
+        ]
+      },
+      {
+        id: 106,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "busy",
+        pos: "adjective",
+        pronunciation: "bizi",
+        meanings: ["[1] meşgul", "[2] yoğun"],
+        examples: [
+          { en: "[1] I'm busy now, can you phone later?", tr: "[1] Ben şu anda meşgulüm, daha sonra arayabilir misin?" },
+          { en: "[2] December is a busy month for most stores.", tr: "[2] Çoğu mağaza için aralık yoğun bir aydır." }
+        ]
+      },
+      {
+        id: 107,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "button",
+        pos: "noun/verb",
+        pronunciation: "batın",
+        meanings: ["[1] tuş", "[2] düğme", "[3] iliklemek"],
+        examples: [
+          { en: "[1] Press the button to continue.", tr: "[1] Devam etmek için tuşa basın." },
+          { en: "[2] A button was missing from his shirt.", tr: "[2] Onun gömleğindeki bir düğme eksikti." },
+          { en: "[3] Ted stood up and buttoned his coat.", tr: "[3] Ted ayağa kalktı ve ceketini ilikledi." }
+        ]
+      },
+      {
+        id: 108,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "cab",
+        pos: "noun",
+        pronunciation: "keb",
+        meanings: ["[1] taksi"],
+        examples: [
+          { en: "[1] New York is famous for its yellow cabs.", tr: "[1] New York sarı taksileriyle ünlüdür." }
+        ]
+      },
+      {
+        id: 109,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "cabin",
+        pos: "noun",
+        pronunciation: "kebın",
+        meanings: ["[1] kabin", "[2] kulübe"],
+        examples: [
+          { en: "[1] You can't walk in the cabin when the light is on.", tr: "[1] Işık yanıyorken kabinde yürüyemezsiniz." },
+          { en: "[2] Sam lives alone in a cabin beside the lake.", tr: "[2] Sam gölün kenarındaki bir kulübede tek başına yaşıyor." }
+        ]
+      },
+      {
+        id: 110,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "call",
+        pos: "verb/noun",
+        pronunciation: "kol",
+        meanings: ["[1] aramak", "[2] seslenmek, hitap etmek", "[3] çağrı"],
+        examples: [
+          { en: "[1] Would you call her as soon as possible?", tr: "[1] Onu en kısa sürede arayabilir misin?" },
+          { en: "[2] Will you please call me Sarah?", tr: "[2] Lütfen bana Sarah diye hitap eder misin?" },
+          { en: "[3] We received a suspicious call last week.", tr: "[3] Biz geçen hafta şüpheli bir çağrı aldık." }
+        ]
+      },
+      {
+        id: 111,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "camera",
+        pos: "noun",
+        pronunciation: "kemra",
+        meanings: ["[1] fotoğraf makinesi", "[2] kamera"],
+        examples: [
+          { en: "[1] There was a black and white film in my camera.", tr: "[1] Fotoğraf makinemde siyah beyaz film vardı." },
+          { en: "[2] The crime was caught on camera by the police.", tr: "[2] Suç, polisler tarafından kamerayla tespit edildi." }
+        ]
+      },
+      {
+        id: 112,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "cancer",
+        pos: "noun",
+        pronunciation: "kensır",
+        meanings: ["[1] kanser"],
+        examples: [
+          { en: "[1] Ninety percent of lung cancers are caused by smoking.", tr: "[1] Akciğer kanserlerinin yüzde doksanı sigara içmekten kaynaklanır." }
+        ]
+      },
+      {
+        id: 113,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "candle",
+        pos: "noun",
+        pronunciation: "kendıl",
+        meanings: ["[1] mum"],
+        examples: [
+          { en: "[1] The room was lit by a single candle.", tr: "[1] Oda tek bir mum ile aydınlanıyordu." }
+        ]
+      },
+      {
+        id: 114,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "candy",
+        pos: "noun",
+        pronunciation: "kendi",
+        meanings: ["[1] şeker, şekerleme"],
+        examples: [
+          { en: "[1] Amy brushed her teeth after eating a piece of candy.", tr: "[1] Amy bir parça şekerleme yedikten sonra dişlerini fırçaladı." }
+        ]
+      },
+      {
+        id: 115,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "carpet",
+        pos: "noun",
+        pronunciation: "karpıt",
+        meanings: ["[1] halı"],
+        examples: [
+          { en: "[1] They laid new carpets on the floor.", tr: "[1] Onlar zemine yeni halılar serdiler." }
+        ]
+      },
+      {
+        id: 116,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "cartoon",
+        pos: "noun",
+        pronunciation: "kartuun",
+        meanings: ["[1] karikatür", "[2] çizgi film"],
+        examples: [
+          { en: "[1] I enjoy reading the cartoons in magazines.", tr: "[1] Ben dergilerdeki karikatürleri okumayı severim." },
+          { en: "[2] We always watch cartoons on Saturday mornings.", tr: "[2] Biz pazar sabahları daima çizgi filmleri izleriz." }
+        ]
+      },
+      {
+        id: 117,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "cash",
+        pos: "noun (Uncountable)",
+        pronunciation: "keş",
+        meanings: ["[1] nakit", "[2] para"],
+        examples: [
+          { en: "[1] We can make discount if you pay in cash.", tr: "[1] Nakit öderseniz indirim yapabiliriz." },
+          { en: "[2] She earns extra cash by working as a waitress.", tr: "[2] O garson olarak çalışarak fazladan para kazanıyor." }
+        ]
+      },
+      {
+        id: 118,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "center",
+        pos: "noun/verb (British: centre)",
+        pronunciation: "sentır",
+        meanings: ["[1] merkez, orta", "[2] merkezlemek, ortalamak"],
+        examples: [
+          { en: "[1] The boy was standing in the center of the room.", tr: "[1] Çocuk odanın ortasında duruyordu." },
+          { en: "[2] The title should be centered on the page.", tr: "[2] Başlık sayfada ortalanmalıdır." }
+        ]
+      },
+      {
+        id: 119,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "chain",
+        pos: "noun/verb",
+        pronunciation: "çeyn",
+        meanings: ["[1] zincir", "[2] zincirlemek"],
+        examples: [
+          { en: "[1] The dog almost broke its chain.", tr: "[1] Köpek neredeyse zincirini kırıyordu." },
+          { en: "[2] Mathew chained his bicycle to the pole.", tr: "[2] Mathew bisikletini direğe zincirledi." }
+        ]
+      },
+      {
+        id: 120,
+        unitNum: 6,
+        unit: "6. ÜNİTE",
+        word: "chair",
+        pos: "noun/verb",
+        pronunciation: "çeer",
+        meanings: ["[1] sandalye", "[2] yönetmek"],
+        examples: [
+          { en: "[1] He rose from his chair and walked to the door.", tr: "[1] Sandalyesinden kalktı ve kapıya yürüdü." },
+          { en: "[2] The meeting was chaired by Professor Dreg.", tr: "[2] Toplantı Profesör Dreg tarafından yönetildi." }
+        ]
+      },
+
+      // ==================== 7. ÜNİTE (121 - 140) ====================
+      {
+        id: 121,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "change",
+        pos: "verb/noun",
+        pronunciation: "çeync",
+        meanings: ["[1] değiştirmek", "[2] değişiklik", "[3] demir para"],
+        examples: [
+          { en: "[1] Could you change the channel please?", tr: "[1] Lütfen kanalı değiştirebilir misin?" },
+          { en: "[2] There is no change in her attitudes.", tr: "[2] Onun tutumlarında hiçbir değişiklik yok." },
+          { en: "[3] I had no change for the phone call.", tr: "[3] Telefon görüşmesi için hiç demir param yoktu." }
+        ]
+      },
+      {
+        id: 122,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chapter",
+        pos: "noun",
+        pronunciation: "çeptır",
+        meanings: ["[1] bölüm", "[2] dönem"],
+        examples: [
+          { en: "[1] We will discuss this topic in Chaper 5 in detail.", tr: "[1] 5. Bölümde bu konuyu detaylı olarak işleyeceğiz." },
+          { en: "[2] The following year will be a new chapter for us.", tr: "[2] Önümüzdeki yıl bizim için yeni bir dönem olacak." }
+        ]
+      },
+      {
+        id: 123,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "character",
+        pos: "noun",
+        pronunciation: "kerıktır",
+        meanings: ["[1] karakter"],
+        examples: [
+          { en: "[1] He has a cheerful but quiet character.", tr: "[1] O neşeli ama sessiz bir karaktere sahip." }
+        ]
+      },
+      {
+        id: 124,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "check",
+        pos: "verb/noun",
+        pronunciation: "çek",
+        meanings: ["[1] kontrol etmek", "[2] hesap"],
+        examples: [
+          { en: "[1] Check the accuracy of everything in your CV.", tr: "[1] Özgeçmişindeki her şeyin doğruluğunu kontrol et." },
+          { en: "[2] May I have the check please?", tr: "[2] Hesabı alabilir miyim lütfen?" }
+        ]
+      },
+      {
+        id: 125,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "cheese",
+        pos: "noun (Uncountable)",
+        pronunciation: "çiiz",
+        meanings: ["[1] peynir"],
+        examples: [
+          { en: "[1] My sister ate a piece of cheese at breakfast.", tr: "[1] Kız kardeşim kahvaltıda bir parça peynir yedi." }
+        ]
+      },
+      {
+        id: 126,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "cherry",
+        pos: "noun",
+        pronunciation: "çeri",
+        meanings: ["[1] kiraz"],
+        examples: [
+          { en: "[1] We planted a cherry tree in our garden.", tr: "[1] Biz bahçemize bir kiraz ağacı diktik." }
+        ]
+      },
+      {
+        id: 127,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chess",
+        pos: "noun (Uncountable)",
+        pronunciation: "çes",
+        meanings: ["[1] satranç"],
+        examples: [
+          { en: "[1] The world chess championship is going to take place in China.", tr: "[1] Dünya satranç şampiyonası Çin'de gerçekleşecek." }
+        ]
+      },
+      {
+        id: 128,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chestnut",
+        pos: "noun",
+        pronunciation: "çestnat",
+        meanings: ["[1] kestane"],
+        examples: [
+          { en: "[1] Chestnuts must be peeled first for this operation.", tr: "[1] Bu işlem için kestaneler ilk önce soyulmalıdır." }
+        ]
+      },
+      {
+        id: 129,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chicken",
+        pos: "noun/adjective",
+        pronunciation: "çikın",
+        meanings: ["[1] tavuk", "[2] korkak"],
+        examples: [
+          { en: "[1] Is the chicken fresh?", tr: "[1] Tavuk taze mi?" },
+          { en: "[2] Why are you so chicken, Gregory?", tr: "[2] Neden bu kadar korkaksın Gregory?" }
+        ]
+      },
+      {
+        id: 130,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "child",
+        pos: "noun",
+        pronunciation: "çayld",
+        meanings: ["[1] çocuk"],
+        examples: [
+          { en: "[1] When I was a child I lived in a country village.", tr: "[1] Ben çocukken kırsaldaki bir köyde yaşıyordum." }
+        ]
+      },
+      {
+        id: 131,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chips",
+        pos: "noun (Plural)",
+        pronunciation: "çips",
+        meanings: ["[1] patates kızartması (İngiliz)"],
+        examples: [
+          { en: "[1] Fish and chips is a popular combination in England.", tr: "[1] Balık ve patates kızartması İngiltere'de sevilen bir kombinasyondur." }
+        ]
+      },
+      {
+        id: 132,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "chocolate",
+        pos: "noun (Uncountable)",
+        pronunciation: "çaklıt",
+        meanings: ["[1] çikolata"],
+        examples: [
+          { en: "[1] Chocolate should be consumed in reasonable amounts.", tr: "[1] Çikolata makul miktarlarda tüketilmelidir." }
+        ]
+      },
+      {
+        id: 133,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "church",
+        pos: "noun",
+        pronunciation: "çörç",
+        meanings: ["[1] kilise"],
+        examples: [
+          { en: "[1] I didn't see you in church on Sunday.", tr: "[1] Seni Pazar günü kilisede görmedim." }
+        ]
+      },
+      {
+        id: 134,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "circle",
+        pos: "noun/verb",
+        pronunciation: "sörkıl",
+        meanings: ["[1] daire", "[2] daire çizmek", "[3] daire içine almak"],
+        examples: [
+          { en: "[1] We formed a circle holding hands.", tr: "[1] Biz el ele tutuşarak bir daire oluşturduk." },
+          { en: "[2] There were two helicopters circling around.", tr: "[2] Etrafta daire çizen iki helikopter vardı." },
+          { en: "[3] Sally wrote her name and then circled it.", tr: "[3] Sally adını yazdı ve sonra daire içine aldı." }
+        ]
+      },
+      {
+        id: 135,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "circus",
+        pos: "noun",
+        pronunciation: "sörkıs",
+        meanings: ["[1] sirk"],
+        examples: [
+          { en: "[1] My dad took me to the circus.", tr: "[1] Babam beni sirke götürdü." }
+        ]
+      },
+      {
+        id: 136,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "clean",
+        pos: "adjective/verb",
+        pronunciation: "kliin",
+        meanings: ["[1] temiz", "[2] temizlemek, silmek"],
+        examples: [
+          { en: "[1] The kitchen floors were very clean.", tr: "[1] Mutfağın zeminleri çok temizdi." },
+          { en: "[2] Her father cleaned his glasses with a paper napkin.", tr: "[2] Onun babası kağıt mendille gözlüğünü sildi." }
+        ]
+      },
+      {
+        id: 137,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "clever",
+        pos: "adjective",
+        pronunciation: "klevır",
+        meanings: ["[1] zeki, akıllı"],
+        examples: [
+          { en: "[1] The company found a clever marketing strategy.", tr: "[1] Şirket zeki bir pazarlama stratejisi buldu." }
+        ]
+      },
+      {
+        id: 138,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "cliff",
+        pos: "noun",
+        pronunciation: "klif",
+        meanings: ["[1] uçurum"],
+        examples: [
+          { en: "[1] The cliffs here are the highest ones in the country.", tr: "[1] Buradaki uçurumlar ülkedeki en yüksek olanlardır." }
+        ]
+      },
+      {
+        id: 139,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "close",
+        pos: "verb/adjective",
+        pronunciation: "klooz",
+        meanings: ["[1] kapatmak, örtmek", "[2] (birbirine) yakın"],
+        examples: [
+          { en: "[1] Close the window before leaving the house.", tr: "[1] Evden çıkmadan önce pencereyi kapat." },
+          { en: "[2] I shared my house with a close friend of mine.", tr: "[2] Ben evimi yakın bir arkadaşımla paylaştım." }
+        ]
+      },
+      {
+        id: 140,
+        unitNum: 7,
+        unit: "7. ÜNİTE",
+        word: "closet",
+        pos: "noun",
+        pronunciation: "klazıt",
+        meanings: ["[1] elbise dolabı"],
+        examples: [
+          { en: "[1] Her closet was full of beautiful clothes.", tr: "[1] Onun dolabı güzel kıyafetlerle doluydu." }
+        ]
+      },
+
+      // ==================== 8. ÜNİTE (141 - 160) ====================
+      {
+        id: 141,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "clothes",
+        pos: "noun (Plural)",
+        pronunciation: "klots",
+        meanings: ["[1] giysi, kıyafet"],
+        examples: [
+          { en: "[1] Mila walked upstairs to change her clothes.", tr: "[1] Mila kıyafetini değiştirmek için üst kata çıktı." }
+        ]
+      },
+      {
+        id: 142,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "cloud",
+        pos: "noun",
+        pronunciation: "klaud",
+        meanings: ["[1] bulut"],
+        examples: [
+          { en: "[1] The weather was chilly and there were dark clouds.", tr: "[1] Hava serindi ve koyu bulutlar vardı." }
+        ]
+      },
+      {
+        id: 143,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "club",
+        pos: "noun",
+        pronunciation: "klab",
+        meanings: ["[1] kulüp"],
+        examples: [
+          { en: "[1] Mr. Lee is a reputable member of this club.", tr: "[1] Bay Lee bu kulübün saygın bir üyesidir." }
+        ]
+      },
+      {
+        id: 144,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "coffee",
+        pos: "noun (Uncountable)",
+        pronunciation: "kafi",
+        meanings: ["[1] kahve"],
+        examples: [
+          { en: "[1] Would you like some more coffee?", tr: "[1] Biraz daha kahve ister misiniz?" }
+        ]
+      },
+      {
+        id: 145,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "collar",
+        pos: "noun",
+        pronunciation: "kalır",
+        meanings: ["[1] yaka", "[2] tasma"],
+        examples: [
+          { en: "[1] Tom grabbed the man by the collar.", tr: "[1] Tom adamı yakasından yakaladı." },
+          { en: "[2] I bought a new collar for my dog.", tr: "[2] Ben köpeğim için yeni bir tasma satın aldım." }
+        ]
+      },
+      {
+        id: 146,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "comfortable",
+        pos: "adjective",
+        pronunciation: "kamfırtıbıl",
+        meanings: ["[1] rahat, konforlu"],
+        examples: [
+          { en: "[1] I prefer comfortable shoes for walking.", tr: "[1] Ben yürüyüş için rahat ayakkabılar tercih ediyorum." }
+        ]
+      },
+      {
+        id: 147,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "compass",
+        pos: "noun",
+        pronunciation: "kampıs",
+        meanings: ["[1] pusula"],
+        examples: [
+          { en: "[1] We had to rely on that old compass.", tr: "[1] Biz o eski pusulaya güvenmek zorunda kaldık." }
+        ]
+      },
+      {
+        id: 148,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "concentrate",
+        pos: "verb",
+        pronunciation: "kansıntreyt",
+        meanings: ["[1] konsantre olmak", "[2] yoğunlaşmak"],
+        examples: [
+          { en: "[1] It is sometimes difficult to concentrate on a subject.", tr: "[1] Bazen bir konuya konsantre olmak zor oluyor." },
+          { en: "[2] The industry is concentrated mainly in the north.", tr: "[2] Sanayi çoğunlukla kuzeyde yoğunlaşmıştır." }
+        ]
+      },
+      {
+        id: 149,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "concert",
+        pos: "noun",
+        pronunciation: "kansırt",
+        meanings: ["[1] konser"],
+        examples: [
+          { en: "[1] I've been to plenty of live rock concerts.", tr: "[1] Ben bir çok canlı rock konserde bulundum." }
+        ]
+      },
+      {
+        id: 150,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "concrete",
+        pos: "noun/adjective (Uncountable)",
+        pronunciation: "konkrit",
+        meanings: ["[1] beton", "[2] somut"],
+        examples: [
+          { en: "[1] There was a concrete wall separating the rooms.", tr: "[1] Odaları ayıran beton bir duvar vardı." },
+          { en: "[2] Do you have any concrete evidence?", tr: "[2] Somut bir deliliniz var mı?" }
+        ]
+      },
+      {
+        id: 151,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "condition",
+        pos: "noun/verb",
+        pronunciation: "kındişın",
+        meanings: ["[1] durum", "[2] şart", "[3] şartlandırmak"],
+        examples: [
+          { en: "[1] I bought a second-hand car in good condition.", tr: "[1] Ben iyi durumda ikinci el bir araba satın aldım." },
+          { en: "[2] Sally has three conditions to marry him.", tr: "[2] Onunla evlenebilmesi için Sally'nin üç şartı var." },
+          { en: "[3] The scientist conditioned the dog to bark twice.", tr: "[3] Bilim insanı köpeği iki kez havlamaya şartlandırdı." }
+        ]
+      },
+      {
+        id: 152,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "conference",
+        pos: "noun",
+        pronunciation: "kanfrıns",
+        meanings: ["[1] konferans"],
+        examples: [
+          { en: "[1] A conference on the environment will be organized next month.", tr: "[1] Gelecek ay çevre üzerine bir konferans düzenlenecek." }
+        ]
+      },
+      {
+        id: 153,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "contact",
+        pos: "noun/verb",
+        pronunciation: "kantekt",
+        meanings: ["[1] temas", "[2] temas kurmak"],
+        examples: [
+          { en: "[1] We lost contact with her years ago.", tr: "[1] Biz onunla temasımızı yıllar önce kaybettik." },
+          { en: "[2] When she first contacted me, Frances was upset.", tr: "[2] Benimle ilk temas kurduğunda Frances üzgündü." }
+        ]
+      },
+      {
+        id: 154,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "continue",
+        pos: "verb",
+        pronunciation: "kıntinyu",
+        meanings: ["[1] devam etmek"],
+        examples: [
+          { en: "[1] They are determined to continue working.", tr: "[1] Onlar çalışmaya devam etmeye kararlılar." }
+        ]
+      },
+      {
+        id: 155,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "contract",
+        pos: "noun/verb",
+        pronunciation: "kantrekt",
+        meanings: ["[1] sözleşme", "[2] sözleşme yapmak", "[3] küçülmek"],
+        examples: [
+          { en: "[1] They signed a three-year contract.", tr: "[1] Onlar üç yıllık bir sözleşme imzaladı." },
+          { en: "[2] We contracted two new lawyers.", tr: "[2] Biz iki yeni avukatla sözleşme yaptık." },
+          { en: "[3] Metal contracts as it cools.", tr: "[3] Metal soğudukça küçülür." }
+        ]
+      },
+      {
+        id: 156,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "control",
+        pos: "noun/verb",
+        pronunciation: "kıntrol",
+        meanings: ["[1] kontrol", "[2] kontrol etmek"],
+        examples: [
+          { en: "[1] She lost control of her car and hit a tree.", tr: "[1] Arabasının kontrolünü kaybetti ve bir ağaca çarptı." },
+          { en: "[2] Food prices should be controlled by the government.", tr: "[2] Gıda fiyatları hükümet tarafından kontrol edilmeli." }
+        ]
+      },
+      {
+        id: 157,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "conversation",
+        pos: "noun",
+        pronunciation: "kanvırseyşın",
+        meanings: ["[1] sohbet"],
+        examples: [
+          { en: "[1] We had a short conversation with the teacher.", tr: "[1] Öğretmenle kısa bir sohbetimiz oldu." }
+        ]
+      },
+      {
+        id: 158,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "cook",
+        pos: "noun/verb",
+        pronunciation: "kuk",
+        meanings: ["[1] aşçı", "[2] yemek pişirmek"],
+        examples: [
+          { en: "[1] The family had a butler, a cook, and a maid.", tr: "[1] Ailenin bir uşağı, bir aşçısı ve bir hizmetçisi vardı." },
+          { en: "[2] We'll cook them a nice Italian meal.", tr: "[2] Biz onlara hoş bir İtalyan yemeği pişireceğiz." }
+        ]
+      },
+      {
+        id: 159,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "cool",
+        pos: "adjective",
+        pronunciation: "kuul",
+        meanings: ["[1] serin", "[2] güzel, havalı"],
+        examples: [
+          { en: "[1] The vaccines should be kept cool in refrigerators.", tr: "[1] Aşılar buzdolaplarında serin tutulmalı." },
+          { en: "[2] Lilly was trying to be cool and attractive.", tr: "[2] Lilly havalı ve çekici olmaya çalışıyordu." }
+        ]
+      },
+      {
+        id: 160,
+        unitNum: 8,
+        unit: "8. ÜNİTE",
+        word: "cop",
+        pos: "noun",
+        pronunciation: "kap",
+        meanings: ["[1] polis (Argo)"],
+        examples: [
+          { en: "[1] There are more criminals out there than cops.", tr: "[1] Etrafta polisten çok suçlu var." }
+        ]
+      },
+
+      // ==================== 9. ÜNİTE (161 - 180) ====================
+      {
+        id: 161,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cork",
+        pos: "noun",
+        pronunciation: "kork",
+        meanings: ["[1] mantar"],
+        examples: [
+          { en: "[1] You must use a tool to take the cork out.", tr: "[1] Mantarı çıkartmak için bir alet kullanmalısın." }
+        ]
+      },
+      {
+        id: 162,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "corpse",
+        pos: "noun",
+        pronunciation: "korps",
+        meanings: ["[1] ceset"],
+        examples: [
+          { en: "[1] The battlefield was full of corpses.", tr: "[1] Savaş alanı cesetlerle doluydu." }
+        ]
+      },
+      {
+        id: 163,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "couch",
+        pos: "noun",
+        pronunciation: "kauç",
+        meanings: ["[1] kanepe"],
+        examples: [
+          { en: "[1] Tom offered to sleep on the couch.", tr: "[1] Tom kanepede uyumayı teklif etti." }
+        ]
+      },
+      {
+        id: 164,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "count",
+        pos: "verb/noun",
+        pronunciation: "kaunt",
+        meanings: ["[1] saymak", "[2] sayım"],
+        examples: [
+          { en: "[1] I counted twenty students in the field.", tr: "[1] Ben sahada yirmi tane öğrenci saydım." },
+          { en: "[2] My computer can do an automatic word count.", tr: "[2] Bilgisayarım otomatik kelime sayımı yapabilir." }
+        ]
+      },
+      {
+        id: 165,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "counter",
+        pos: "noun/adjective/verb",
+        pronunciation: "kauntır",
+        meanings: ["[1] tezgah", "[2] karşı", "[3] karşı çıkmak"],
+        examples: [
+          { en: "[1] The man behind the counter recognized him.", tr: "[1] Tezgahın arkasındaki adam onu tanıdı." },
+          { en: "[2] It isn't hard to find a counter example.", tr: "[2] Bir karşı örnek bulmak zor değil." },
+          { en: "[3] The minister countered the bribery allegations.", tr: "[3] Bakan rüşvet suçlamalarına karşı çıktı." }
+        ]
+      },
+      {
+        id: 166,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "country",
+        pos: "noun",
+        pronunciation: "kantri",
+        meanings: ["[1] ülke", "[2] kırsal kesim, köy"],
+        examples: [
+          { en: "[1] Have you ever worked in a foreign country?", tr: "[1] Sen hiç yabancı bir ülkede çalıştın mı?" },
+          { en: "[2] Cindy cycled along a country road.", tr: "[2] Cindy bir köy yolu boyunca bisiklet sürdü." }
+        ]
+      },
+      {
+        id: 167,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "course",
+        pos: "noun",
+        pronunciation: "kors",
+        meanings: ["[1] kurs", "[2] rota", "[3] akış"],
+        examples: [
+          { en: "[1] I'm taking a course in graphic design.", tr: "[1] Ben grafik tasarım kursu alıyorum." },
+          { en: "[2] The plane changed course to avoid the storm.", tr: "[2] Uçak fırtınadan kaçınmak için rota değiştirdi." },
+          { en: "[3] Gorbachev changed the course of Soviet history.", tr: "[3] Gorbachev Sovyet tarihinin akışını değiştirdi." }
+        ]
+      },
+      {
+        id: 168,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "courtyard",
+        pos: "noun",
+        pronunciation: "kortyard",
+        meanings: ["[1] avlu"],
+        examples: [
+          { en: "[1] Our hotel has a lovely courtyard.", tr: "[1] Otelimiz hoş bir avluya sahiptir." }
+        ]
+      },
+      {
+        id: 169,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cover",
+        pos: "noun/verb",
+        pronunciation: "kavır",
+        meanings: ["[1] kapak", "[2] kapatmak, gizlemek", "[3] karşılamak"],
+        examples: [
+          { en: "[1] The book had a thick cover.", tr: "[1] Kitabın kalın bir kapağı vardı." },
+          { en: "[2] The suspect covered his face with his hands.", tr: "[2] Şüpheli, yüzünü elleriyle kapattı." },
+          { en: "[3] The insurance policy doesn't cover fire.", tr: "[3] Sigorta poliçesi yangını karşılamıyor." }
+        ]
+      },
+      {
+        id: 170,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "coward",
+        pos: "noun",
+        pronunciation: "kauırd",
+        meanings: ["[1] korkak"],
+        examples: [
+          { en: "[1] Nadia accused her husband of being a coward.", tr: "[1] Nadia kocasını korkak olmakla suçladı." }
+        ]
+      },
+      {
+        id: 171,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cradle",
+        pos: "noun",
+        pronunciation: "kreydıl",
+        meanings: ["[1] beşik"],
+        examples: [
+          { en: "[1] Molly rocked the cradle to quieten the baby.", tr: "[1] Molly bebeği susturmak için beşiği salladı." }
+        ]
+      },
+      {
+        id: 172,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cranberry",
+        pos: "noun",
+        pronunciation: "kranberi",
+        meanings: ["[1] kızılcık"],
+        examples: [
+          { en: "[1] I enjoy drinking a glass of cranberry juice in the mornings.", tr: "[1] Ben sabahları bir bardak kızılcık suyu içmekten hoşlanırım." }
+        ]
+      },
+      {
+        id: 173,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "crash",
+        pos: "verb/noun",
+        pronunciation: "kreş",
+        meanings: ["[1] çarpmak", "[2] kaza"],
+        examples: [
+          { en: "[1] He crashed his bike into a parked car.", tr: "[1] O bisikletini park halindeki bir arabaya çarptı." },
+          { en: "[2] Forty-one people were killed in the plane crash.", tr: "[2] Uçak kazasında kırk bir kişi hayatını kaybetti." }
+        ]
+      },
+      {
+        id: 174,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "crazy",
+        pos: "adjective",
+        pronunciation: "kreyzi",
+        meanings: ["[1] deli"],
+        examples: [
+          { en: "[1] We must be crazy to go out in this rain.", tr: "[1] Bu yağmurda dışarı çıkmak için deli olmalıyız." }
+        ]
+      },
+      {
+        id: 175,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "create",
+        pos: "verb",
+        pronunciation: "krieyt",
+        meanings: ["[1] yaratmak"],
+        examples: [
+          { en: "[1] Her behavior is creating a lot of problems.", tr: "[1] Onun davranışı çok sorun yaratıyor." }
+        ]
+      },
+      {
+        id: 176,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "crew",
+        pos: "noun",
+        pronunciation: "kru",
+        meanings: ["[1] mürettebat", "[2] ekip"],
+        examples: [
+          { en: "[1] The crew of the space shuttle was carefully selected.", tr: "[1] Uzay mekiğinin mürettebatı dikkatli bir şekilde seçildi." },
+          { en: "[2] An ambulance crew went to the accident scene.", tr: "[2] Kaza mahaline bir ambülans ekibi gitti." }
+        ]
+      },
+      {
+        id: 177,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cross",
+        pos: "verb/noun",
+        pronunciation: "kros",
+        meanings: ["[1] karşıya geçmek", "[2] zıtlaşmak", "[3] haç, çarpı"],
+        examples: [
+          { en: "[1] The refugees crossed the Greece border.", tr: "[1] Sığınmacılar Yunanistan sınırını geçtiler." },
+          { en: "[2] If you ever cross him, you will regret.", tr: "[2] Onunla bir kez zıtlaşırsan pişman olursun." },
+          { en: "[3] There is a silver cross on her neck.", tr: "[3] Onun boynunda gümüş bir haç var." }
+        ]
+      },
+      {
+        id: 178,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "cup",
+        pos: "noun",
+        pronunciation: "kap",
+        meanings: ["[1] fincan", "[2] kupa"],
+        examples: [
+          { en: "[1] Who wants a cup of coffee?", tr: "[1] Kim bir fincan kahve ister?" },
+          { en: "[2] They are going to play for the European Cup tonight.", tr: "[2] Onlar bu gece Avrupa Kupası için oynayacak." }
+        ]
+      },
+      {
+        id: 179,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "curtain",
+        pos: "noun",
+        pronunciation: "körtın",
+        meanings: ["[1] perde"],
+        examples: [
+          { en: "[1] Her bedroom curtains were drawn.", tr: "[1] Onun yatak odasının perdeleri çekiliydi." }
+        ]
+      },
+      {
+        id: 180,
+        unitNum: 9,
+        unit: "9. ÜNİTE",
+        word: "customer",
+        pos: "noun",
+        pronunciation: "kastımır",
+        meanings: ["[1] müşteri"],
+        examples: [
+          { en: "[1] Our customers have very tight budgets.", tr: "[1] Bizim müşterilerimizin çok dar bütçeleri var." }
+        ]
+      },
+
+      // ==================== 10. ÜNİTE (181 - 200) ====================
+      {
+        id: 181,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "dangerous",
+        pos: "adjective",
+        pronunciation: "deyncırıs",
+        meanings: ["[1] tehlikeli"],
+        examples: [
+          { en: "[1] Some of the prisoners are extremely dangerous.", tr: "[1] Mahkumların bazıları aşırı derecede tehlikeli." }
+        ]
+      },
+      {
+        id: 182,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "darkness",
+        pos: "noun (Uncountable)",
+        pronunciation: "darknıs",
+        meanings: ["[1] karanlık"],
+        examples: [
+          { en: "[1] The room was in total darkness.", tr: "[1] Oda tam bir karanlık içindeydi." }
+        ]
+      },
+      {
+        id: 183,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "dart",
+        pos: "verb/noun",
+        pronunciation: "dart",
+        meanings: ["[1] fırlamak", "[2] küçük ok"],
+        examples: [
+          { en: "[1] Jill darted forward and saved the boy.", tr: "[1] Jill ileri fırladı ve oğlanı kurtardı." },
+          { en: "[2] The animal was shot by a poisonous dart.", tr: "[2] Hayvan zehirli bir okla vuruldu." }
+        ]
+      },
+      {
+        id: 184,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "date",
+        pos: "verb/noun",
+        pronunciation: "deyt",
+        meanings: ["[1] çıkmak", "[2] randevu", "[3] tarih"],
+        examples: [
+          { en: "[1] They've been dating for three months.", tr: "[1] Onlar üç aydır çıkıyor." },
+          { en: "[2] I have a date with Ashley.", tr: "[2] Benim Ashley ile randevum var." },
+          { en: "[3] What is today's date?", tr: "[3] Bugünün tarihi ne?" }
+        ]
+      },
+      {
+        id: 185,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "daughter",
+        pos: "noun",
+        pronunciation: "dootır",
+        meanings: ["[1] kız evlat"],
+        examples: [
+          { en: "[1] Steven has two daughters and one son.", tr: "[1] Steven'ın iki kızı ve bir oğlu var." }
+        ]
+      },
+      {
+        id: 186,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "dawn",
+        pos: "noun",
+        pronunciation: "daan",
+        meanings: ["[1] şafak"],
+        examples: [
+          { en: "[1] The fishing boats set off at dawn.", tr: "[1] Balıkçı tekneleri şafakta yola çıktılar." }
+        ]
+      },
+      {
+        id: 187,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "day",
+        pos: "noun",
+        pronunciation: "dey",
+        meanings: ["[1] gün", "[2] gündüz vakti"],
+        examples: [
+          { en: "[1] We spent three days in Paris.", tr: "[1] Biz Paris'te üç gün geçirdik." },
+          { en: "[2] The snack bar is open during the day.", tr: "[2] Atıştırma büfesi gündüz vakti boyunca açık." }
+        ]
+      },
+      {
+        id: 188,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "dead",
+        pos: "adjective",
+        pronunciation: "deed",
+        meanings: ["[1] ölü"],
+        examples: [
+          { en: "[1] Magnus was found dead in his car.", tr: "[1] Magnus arabasında ölü bulundu." }
+        ]
+      },
+      {
+        id: 189,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "decade",
+        pos: "noun",
+        pronunciation: "dekeyd",
+        meanings: ["[1] on yıl"],
+        examples: [
+          { en: "[1] They were in the last decade of the nineteenth century.", tr: "[1] Onlar on dokuzuncu yüzyılın son on yılının içindeydiler." }
+        ]
+      },
+      {
+        id: 190,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "deeply",
+        pos: "adverb",
+        pronunciation: "diipli",
+        meanings: ["[1] derinden"],
+        examples: [
+          { en: "[1] The girl and the boy deeply loved each other.", tr: "[1] Kız ve oğlan birbirini derinden seviyordu." }
+        ]
+      },
+      {
+        id: 191,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "definitely",
+        pos: "adverb",
+        pronunciation: "defınıtli",
+        meanings: ["[1] kesinlikle, mutlaka"],
+        examples: [
+          { en: "[1] I'm definitely going to contact him.", tr: "[1] Ben mutlaka onunla temasa geçeceğim." }
+        ]
+      },
+      {
+        id: 192,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "degree",
+        pos: "noun",
+        pronunciation: "digri",
+        meanings: ["[1] seviye", "[2] derece"],
+        examples: [
+          { en: "[1] Jobs differ in degree of difficulty.", tr: "[1] Meslekler zorluk seviyelerine göre farklılık gösterir." },
+          { en: "[2] The temperature is over 35 degrees outside.", tr: "[2] Dışarıda sıcaklık 35 derecenin üstünde." }
+        ]
+      },
+      {
+        id: 193,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "delicious",
+        pos: "adjective",
+        pronunciation: "dilişıs",
+        meanings: ["[1] lezzetli"],
+        examples: [
+          { en: "[1] The chocolate pie was so delicious!", tr: "[1] Çikolatalı pay çok lezzetliydi!" }
+        ]
+      },
+      {
+        id: 194,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "deliver",
+        pos: "verb",
+        pronunciation: "dilıvır",
+        meanings: ["[1] teslim etmek"],
+        examples: [
+          { en: "[1] Your pizza will be delivered in 20 minutes.", tr: "[1] Pizzanız 20 dakika içinde teslim edilecek." }
+        ]
+      },
+      {
+        id: 195,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "delivery",
+        pos: "noun",
+        pronunciation: "dilıvri",
+        meanings: ["[1] teslimat"],
+        examples: [
+          { en: "[1] Most restaurants offer free delivery.", tr: "[1] Çoğu restoran ücretsiz teslimat hizmeti sunuyor." }
+        ]
+      },
+      {
+        id: 196,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "department",
+        pos: "noun",
+        pronunciation: "dipartmınt",
+        meanings: ["[1] departman, bölüm"],
+        examples: [
+          { en: "[1] Our sales department will handle the issue.", tr: "[1] Konuyla satış departmanımız ilgilenecek." }
+        ]
+      },
+      {
+        id: 197,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "desert",
+        pos: "noun",
+        pronunciation: "dezırt / dizört",
+        meanings: ["[1] çöl", "[2] terk etmek"],
+        examples: [
+          { en: "[1] This area of the country is mostly desert.", tr: "[1] Ülkenin bu kısmı çoğunlukla çöldür." },
+          { en: "[2] Helen was deserted by her husband.", tr: "[2] Helen kocası tarafından terk edildi." }
+        ]
+      },
+      {
+        id: 198,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "desk",
+        pos: "noun",
+        pronunciation: "desk",
+        meanings: ["[1] yazı masası"],
+        examples: [
+          { en: "[1] Marie was sitting at her desk quietly.", tr: "[1] Marie masasında sessizce oturuyordu." }
+        ]
+      },
+      {
+        id: 199,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "device",
+        pos: "noun",
+        pronunciation: "divays",
+        meanings: ["[1] cihaz"],
+        examples: [
+          { en: "[1] This device can protect your vehicle against theft.", tr: "[1] Bu cihaz hırsızlığa karşı aracınızı koruyabilir." }
+        ]
+      },
+      {
+        id: 200,
+        unitNum: 10,
+        unit: "10. ÜNİTE",
+        word: "devil",
+        pos: "noun",
+        pronunciation: "devıl",
+        meanings: ["[1] şeytan"],
+        examples: [
+          { en: "[1] The villagers believed the devil had taken control of his body.", tr: "[1] Köylüler onun bedenini şeytanın ele geçirmiş olduğuna inanıyordu." }
+        ]
+      },
+
+      // ==================== 11. ÜNİTE (201 - 220) ====================
+      {
+        id: 201,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "diamond",
+        pos: "noun",
+        pronunciation: "daymınd",
+        meanings: ["[1] elmas", "[2] baklava biçimi, karo"],
+        examples: [
+          { en: "[1] Sue was wearing a pair of diamond earrings.", tr: "[1] Sue bir çift elmas küpe takıyordu." },
+          { en: "[2] Cut the pie into diamonds.", tr: "[2] Turtayı karo şeklinde kesin." }
+        ]
+      },
+      {
+        id: 202,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "diaper",
+        pos: "noun",
+        pronunciation: "daypır",
+        meanings: ["[1] çocuk bezi"],
+        examples: [
+          { en: "[1] Jilly was using a disposable diaper for her baby.", tr: "[1] Jilly bebeği için tek kullanımlık çocuk bezi kullanıyordu." }
+        ]
+      },
+      {
+        id: 203,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "die",
+        pos: "verb",
+        pronunciation: "day",
+        meanings: ["[1] ölmek"],
+        examples: [
+          { en: "[1] Her mother died of lung cancer.", tr: "[1] Onun annesi akciğer kanserinden öldü." }
+        ]
+      },
+      {
+        id: 204,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "difference",
+        pos: "noun",
+        pronunciation: "difrıns",
+        meanings: ["[1] fark"],
+        examples: [
+          { en: "[1] Do children know the difference between right and wrong?", tr: "[1] Çocuklar doğru ile yanlış arasındaki farkı biliyorlar mı?" }
+        ]
+      },
+      {
+        id: 205,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "dig",
+        pos: "verb (dig-dug-dug)",
+        pronunciation: "dig",
+        meanings: ["[1] kazmak"],
+        examples: [
+          { en: "[1] They dig small holes in the sand to hide.", tr: "[1] Onlar gizlenmek için kuma küçük çukurlar kazarlar." }
+        ]
+      },
+      {
+        id: 206,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "dinner",
+        pos: "noun",
+        pronunciation: "dinır",
+        meanings: ["[1] akşam yemeği"],
+        examples: [
+          { en: "[1] Sabrina invited us to her house for dinner.", tr: "[1] Sabrina akşam yemeği için bizi evine davet etti." }
+        ]
+      },
+      {
+        id: 207,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "direction",
+        pos: "noun",
+        pronunciation: "dayrekşın",
+        meanings: ["[1] yön", "[2] talimat"],
+        examples: [
+          { en: "[1] The mall is 2 kilometers away in the opposite direction.", tr: "[1] AVM ters yönde, 2 kilometre uzaklıkta." },
+          { en: "[2] Please read the directions carefully.", tr: "[2] Lütfen talimatları dikkatlice okuyunuz." }
+        ]
+      },
+      {
+        id: 208,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "director",
+        pos: "noun",
+        pronunciation: "dayrektır",
+        meanings: ["[1] idareci, yönetici", "[2] yönetmen"],
+        examples: [
+          { en: "[1] Mr. Watson is the former director of the company.", tr: "[1] Bay Watson şirketin eski yöneticisi." },
+          { en: "[2] She is the director of the award winning film.", tr: "[2] O, ödül kazanan filmin yönetmeni." }
+        ]
+      },
+      {
+        id: 209,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "discover",
+        pos: "verb",
+        pronunciation: "diskavır",
+        meanings: ["[1] keşfetmek"],
+        examples: [
+          { en: "[1] The inspectors discovered an important clue.", tr: "[1] Müfettişler önemli bir ipucu keşfettiler." }
+        ]
+      },
+      {
+        id: 210,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "discuss",
+        pos: "verb",
+        pronunciation: "diskas",
+        meanings: ["[1] görüşmek, müzakere etmek"],
+        examples: [
+          { en: "[1] I will discuss the situation with colleagues tomorrow.", tr: "[1] Ben yarın durumu meslektaşlarla görüşeceğim." }
+        ]
+      },
+      {
+        id: 211,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "disgusting",
+        pos: "adjective",
+        pronunciation: "disgasting",
+        meanings: ["[1] iğrenç"],
+        examples: [
+          { en: "[1] The flat was in a disgusting state.", tr: "[1] Daire iğrenç bir durumdaydı." }
+        ]
+      },
+      {
+        id: 212,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "dish",
+        pos: "noun",
+        pronunciation: "diş",
+        meanings: ["[1] tabak", "[2] yemek"],
+        examples: [
+          { en: "[1] Don't place the dishes next to each other.", tr: "[1] Tabakları birbirine bitişik şekilde yerleştirmeyin." },
+          { en: "[2] I don't know what to serve as the main dish.", tr: "[2] Ana yemek olarak ne servis edeceğimi bilmiyorum." }
+        ]
+      },
+      {
+        id: 213,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "disturb",
+        pos: "verb",
+        pronunciation: "distörb",
+        meanings: ["[1] rahatsız etmek"],
+        examples: [
+          { en: "[1] I hope I'm not disturbing you.", tr: "[1] Umarım seni rahatsız etmiyorumdur." }
+        ]
+      },
+      {
+        id: 214,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "dive",
+        pos: "verb",
+        pronunciation: "dayv",
+        meanings: ["[1] dalmak"],
+        examples: [
+          { en: "[1] The man tried to escape by diving into the river.", tr: "[1] Adam nehre dalarak kaçmaya çalıştı." }
+        ]
+      },
+      {
+        id: 215,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "divorce",
+        pos: "verb/noun",
+        pronunciation: "divors",
+        meanings: ["[1] boşanmak", "[2] boşanma"],
+        examples: [
+          { en: "[1] My parents divorced when I was very young.", tr: "[1] Annem ve babam ben çok küçükken boşandı." },
+          { en: "[2] Most marriages now end in divorce.", tr: "[2] Artık birçok evlilik boşanmayla sonuçlanıyor." }
+        ]
+      },
+      {
+        id: 216,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "dizziness",
+        pos: "noun (Uncountable)",
+        pronunciation: "dizinıs",
+        meanings: ["[1] baş dönmesi"],
+        examples: [
+          { en: "[1] The driver suffered a slight dizziness after the accident.", tr: "[1] Şoför kazadan sonra hafif bir baş dönmesi yaşadı." }
+        ]
+      },
+      {
+        id: 217,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "do",
+        pos: "verb (do-did-done)",
+        pronunciation: "du",
+        meanings: ["[1] yapmak, etmek"],
+        examples: [
+          { en: "[1] What would you like to do today?", tr: "[1] Bugün ne yapmayı istersin?" }
+        ]
+      },
+      {
+        id: 218,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "doll",
+        pos: "noun",
+        pronunciation: "dal",
+        meanings: ["[1] oyuncak bebek"],
+        examples: [
+          { en: "[1] Charlotte was still playing with dolls at the age of 16.", tr: "[1] Charlotte 16 yaşındayken hâlen oyuncak bebeklerle oynuyordu." }
+        ]
+      },
+      {
+        id: 219,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "donut",
+        pos: "noun (Also: doughnut)",
+        pronunciation: "donat",
+        meanings: ["[1] tatlı çörek"],
+        examples: [
+          { en: "[1] Dexter used to take a box of donuts to the office.", tr: "[1] Dexter ofise bir kutu tatlı çörek götürürdü." }
+        ]
+      },
+      {
+        id: 220,
+        unitNum: 11,
+        unit: "11. ÜNİTE",
+        word: "door",
+        pos: "noun",
+        pronunciation: "door",
+        meanings: ["[1] kapı"],
+        examples: [
+          { en: "[1] The door of the balcony was jammed.", tr: "[1] Balkonun kapısı sıkışmıştı." }
+        ]
+      },
+
+      // ==================== 12. ÜNİTE (221 - 240) ====================
+      {
+        id: 221,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "double",
+        pos: "adjective",
+        pronunciation: "dabıl",
+        meanings: ["[1] çift, ikili"],
+        examples: [
+          { en: "[1] The two brothers had a double wedding.", tr: "[1] İki erkek kardeş çifte düğün yaptılar." }
+        ]
+      },
+      {
+        id: 222,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "down",
+        pos: "preposition",
+        pronunciation: "daun",
+        meanings: ["[1] aşağı, aşağıya"],
+        examples: [
+          { en: "[1] A man came down the stairs to meet them.", tr: "[1] Onları karşılamak için merdivenden aşağı bir adam indi." }
+        ]
+      },
+      {
+        id: 223,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "downstairs",
+        pos: "noun/adverb",
+        pronunciation: "davnsteirs",
+        meanings: ["[1] alt kat, alt kata, alt katta"],
+        examples: [
+          { en: "[1] Denis went downstairs and made some tea.", tr: "[1] Denis alt kata indi ve çay yaptı." }
+        ]
+      },
+      {
+        id: 224,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "drag",
+        pos: "verb",
+        pronunciation: "dreg",
+        meanings: ["[1] sürüklemek"],
+        examples: [
+          { en: "[1] Robin dragged her chair towards the table.", tr: "[1] Robin sandalyesini masaya doğru sürükledi." }
+        ]
+      },
+      {
+        id: 225,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "draw",
+        pos: "verb/noun (draw-drew-drawn)",
+        pronunciation: "dro",
+        meanings: ["[1] çizmek", "[2] çekmek", "[3] çekiliş"],
+        examples: [
+          { en: "[1] Sofia can draw a rough design for the logo.", tr: "[1] Sofia logo için kaba bir taslak çizebilir." },
+          { en: "[2] I had to draw some cash yesterday.", tr: "[2] Ben dün bir miktar nakit çekmek zorunda kaldım." },
+          { en: "[3] There will be a draw to determine the winner.", tr: "[3] Kazananı belirlemek için bir çekiliş olacak." }
+        ]
+      },
+      {
+        id: 226,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "drawer",
+        pos: "noun",
+        pronunciation: "drour",
+        meanings: ["[1] çekmece"],
+        examples: [
+          { en: "[1] Daniel opened the second drawer from the top.", tr: "[1] Daniel üstten ikinci çekmeceyi açtı." }
+        ]
+      },
+      {
+        id: 227,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "dream",
+        pos: "noun/verb (dream-dreamed-dreamt)",
+        pronunciation: "driim",
+        meanings: ["[1] düş, rüya", "[2] rüya görmek"],
+        examples: [
+          { en: "[1] I was flying in my dream.", tr: "[1] Ben rüyamda uçuyordum." },
+          { en: "[2] Ivan dreamed that he was in a plane.", tr: "[2] Ivan rüyasında bir uçakta olduğunu gördü." }
+        ]
+      },
+      {
+        id: 228,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "drink",
+        pos: "noun/verb (drink-drank-drunk)",
+        pronunciation: "drink",
+        meanings: ["[1] içki", "[2] içmek"],
+        examples: [
+          { en: "[1] Never accept a drink from strangers.", tr: "[1] Yabancıların verdiği içecekleri asla kabul etme." },
+          { en: "[2] Can we drink the tap water?", tr: "[2] Musluk suyunu içebiliyor muyuz?" }
+        ]
+      },
+      {
+        id: 229,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "drive",
+        pos: "verb/noun (drive-drove-driven)",
+        pronunciation: "drayv",
+        meanings: ["[1] araç sürmek", "[2] araçla bırakmak", "[3] araç gezisi"],
+        examples: [
+          { en: "[1] When did you learn to drive a truck?", tr: "[1] Sen kamyon sürmeyi ne zaman öğrendin?" },
+          { en: "[2] Carly drove me to the train station.", tr: "[2] Carly beni tren istasyonuna bıraktı." },
+          { en: "[3] It will be a long drive from here to Boston.", tr: "[3] Buradan Boston'a uzun bir araba yolculuğu olacak." }
+        ]
+      },
+      {
+        id: 230,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "driver",
+        pos: "noun",
+        pronunciation: "drayvır",
+        meanings: ["[1] şoför", "[2] sürücü (Bilgisayar donanımının sürücüsü)"],
+        examples: [
+          { en: "[1] The driver got out of his car and ran.", tr: "[1] Şoför arabasından indi ve kaçtı." },
+          { en: "[2] Do you have the original drivers of this card?", tr: "[2] Bu kartın orijinal sürücüleri sizde var mı?" }
+        ]
+      },
+      {
+        id: 231,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "drunk",
+        pos: "adjective/noun",
+        pronunciation: "drank",
+        meanings: ["[1] alkollü", "[2] sarhoş"],
+        examples: [
+          { en: "[1] Mel was so drunk that he couldn't stand up.", tr: "[1] Mel o kadar alkollüydü ki ayakta duramadı." },
+          { en: "[2] The tunnel was full of drunks at night.", tr: "[2] Tünel gece sarhoşlarla doluydu." }
+        ]
+      },
+      {
+        id: 232,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "duck",
+        pos: "noun/verb",
+        pronunciation: "dak",
+        meanings: ["[1] ördek", "[2] eğmek, eğilmek"],
+        examples: [
+          { en: "[1] The ducks on the lake started quacking.", tr: "[1] Gölün üstündeki ördekler ötmeye başladı." },
+          { en: "[2] Tim ducked his head just in time to avoid the ball.", tr: "[2] Tim toptan kaçmak için başını tam zamanında eğdi." }
+        ]
+      },
+      {
+        id: 233,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "duty",
+        pos: "noun",
+        pronunciation: "dyuti",
+        meanings: ["[1] görev", "[2] vergi"],
+        examples: [
+          { en: "[1] My duty is to look after the animals here.", tr: "[1] Benim görevim buradaki hayvanlara bakmak." },
+          { en: "[2] You don't pay any duty in duty-free shops.", tr: "[2] Vergiden muaf mağazalarda vergi ödemezsiniz." }
+        ]
+      },
+      {
+        id: 234,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "dynamite",
+        pos: "noun/verb",
+        pronunciation: "daynımayt",
+        meanings: ["[1] dinamit", "[2] dinamitlemek"],
+        examples: [
+          { en: "[1] Lots of dynamite will be needed to blow it up.", tr: "[1] Onu patlatmak için bol miktarda dinamit gerekecek." },
+          { en: "[2] The rebels dynamited the bridge.", tr: "[2] İsyancılar köprüyü dinamitlediler." }
+        ]
+      },
+      {
+        id: 235,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "early",
+        pos: "adjective",
+        pronunciation: "örli",
+        meanings: ["[1] erken", "[2] başları"],
+        examples: [
+          { en: "[1] Why do we have to go to bed so early?", tr: "[1] Biz neden bu kadar erken yatmak zorundayız?" },
+          { en: "[2] The factory was built in the early 1980s.", tr: "[2] Fabrika 1980'lerin başlarında kuruldu." }
+        ]
+      },
+      {
+        id: 236,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "earn",
+        pos: "verb",
+        pronunciation: "örn",
+        meanings: ["[1] kazanmak"],
+        examples: [
+          { en: "[1] Do you earn much money being a waitress?", tr: "[1] Garson olarak çok para kazanıyor musun?" }
+        ]
+      },
+      {
+        id: 237,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "earphones",
+        pos: "noun (Plural)",
+        pronunciation: "iırfonz",
+        meanings: ["[1] kulaklık"],
+        examples: [
+          { en: "[1] Please take off your earphones and listen to me.", tr: "[1] Lütfen kulaklıklarını çıkart ve beni dinle." }
+        ]
+      },
+      {
+        id: 238,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "easy",
+        pos: "adjective",
+        pronunciation: "iizi",
+        meanings: ["[1] kolay", "[2] sakin"],
+        examples: [
+          { en: "[1] This is not an easy task.", tr: "[1] Bu kolay bir görev değil." },
+          { en: "[2] Amelia had a nice and easy day at home.", tr: "[2] Amelia evde hoş ve sakin bir gün geçirdi." }
+        ]
+      },
+      {
+        id: 239,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "eat",
+        pos: "verb",
+        pronunciation: "iit",
+        meanings: ["[1] yemek"],
+        examples: [
+          { en: "[1] We ate lunch together a few times.", tr: "[1] Biz beraber birkaç sefer öğlen yemeği yedik." }
+        ]
+      },
+      {
+        id: 240,
+        unitNum: 12,
+        unit: "12. ÜNİTE",
+        word: "egg",
+        pos: "noun",
+        pronunciation: "eg",
+        meanings: ["[1] yumurta"],
+        examples: [
+          { en: "[1] Steve accidentally broke all the eggs.", tr: "[1] Steve kazayla tüm yumurtaları kırdı." }
+        ]
+      },
+
+      // ==================== 13. ÜNİTE (241 - 260) ====================
+      {
+        id: 241,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "electricity",
+        pos: "noun (Uncountable)",
+        pronunciation: "ilektrisiti",
+        meanings: ["[1] elektrik"],
+        examples: [
+          { en: "[1] There is no electricity in that cabin.", tr: "[1] O kulübede elektrik yok." }
+        ]
+      },
+      {
+        id: 242,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "element",
+        pos: "noun",
+        pronunciation: "elımınt",
+        meanings: ["[1] unsur, öge"],
+        examples: [
+          { en: "[1] Political stability is the primary element in a country's economy.", tr: "[1] Siyasi istikrar bir ülkenin ekonomisindeki temel unsurdur." }
+        ]
+      },
+      {
+        id: 243,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "elevator",
+        pos: "noun",
+        pronunciation: "elıveytır",
+        meanings: ["[1] asansör"],
+        examples: [
+          { en: "[1] The elevator is out of order today.", tr: "[1] Asansör bugün devre dışı." }
+        ]
+      },
+      {
+        id: 244,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "emergency",
+        pos: "noun",
+        pronunciation: "imörcınsi",
+        meanings: ["[1] acil durum"],
+        examples: [
+          { en: "[1] Don't use the elevator in an emergency.", tr: "[1] Acil bir durumda asansörü kullanmayın." }
+        ]
+      },
+      {
+        id: 245,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "empty",
+        pos: "adjective/verb",
+        pronunciation: "empti",
+        meanings: ["[1] boş", "[2] boşaltmak"],
+        examples: [
+          { en: "[1] We don't have any empty seats right now.", tr: "[1] Şu anda hiç boş yerimiz yok." },
+          { en: "[2] Who wants to empty the dishwasher?", tr: "[2] Kim bulaşık makinesini boşaltmayı ister?" }
+        ]
+      },
+      {
+        id: 246,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "end",
+        pos: "noun/verb",
+        pronunciation: "end",
+        meanings: ["[1] son", "[2] uç", "[3] sona ermek"],
+        examples: [
+          { en: "[1] The end of the movie was surprising.", tr: "[1] Filmin sonu şaşırtıcıydı." },
+          { en: "[2] You should hold it on both ends.", tr: "[2] Onu her iki ucundan tutmalısın." },
+          { en: "[3] The meeting quickly ended.", tr: "[3] Toplantı hızlı bir şekilde sona erdi." }
+        ]
+      },
+      {
+        id: 247,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "enemy",
+        pos: "noun",
+        pronunciation: "enımi",
+        meanings: ["[1] düşman"],
+        examples: [
+          { en: "[1] Illiteracy is the real enemy.", tr: "[1] Gerçek düşman cehalettir." }
+        ]
+      },
+      {
+        id: 248,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "enjoy",
+        pos: "verb",
+        pronunciation: "encoy",
+        meanings: ["[1] hoşlanmak, sevmek", "[2] keyfini çıkartmak"],
+        examples: [
+          { en: "[1] Sandra enjoys her job in the city.", tr: "[1] Sandra şehirdeki işini seviyor." },
+          { en: "[2] I enjoyed every minute of my holiday.", tr: "[2] Ben tatilimin her dakikasının keyfini çıkarttım." }
+        ]
+      },
+      {
+        id: 249,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "enough",
+        pos: "adjective/adverb",
+        pronunciation: "inaf",
+        meanings: ["[1] yeterli, yeterince"],
+        examples: [
+          { en: "[1] Are the vegetables cooked enough?", tr: "[1] Sebzeler yeterince pişmiş mi?" }
+        ]
+      },
+      {
+        id: 250,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "enter",
+        pos: "verb",
+        pronunciation: "entır",
+        meanings: ["[1] girmek"],
+        examples: [
+          { en: "[1] Mr. Orwell entered politics in 1997.", tr: "[1] Bay Orwell 1997'de siyasete girdi." },
+          { en: "[2] The firemen entered the burning church.", tr: "[2] İtfaiyeciler yanan kiliseye girdi." }
+        ]
+      },
+      {
+        id: 251,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "envelope",
+        pos: "noun",
+        pronunciation: "envılop",
+        meanings: ["[1] zarf"],
+        examples: [
+          { en: "[1] All of the envelopes are empty.", tr: "[1] Zarfların hepsi de boş." }
+        ]
+      },
+      {
+        id: 252,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "environment",
+        pos: "noun",
+        pronunciation: "invayrmınt",
+        meanings: ["[1] çevre, ortam"],
+        examples: [
+          { en: "[1] We must do our part to protect the environment.", tr: "[1] Çevreyi korumak için üzerimize düşeni yapmalıyız." }
+        ]
+      },
+      {
+        id: 253,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "especially",
+        pos: "adverb",
+        pronunciation: "espeşli",
+        meanings: ["[1] özellikle"],
+        examples: [
+          { en: "[1] I don't like long walks, especially in winter.", tr: "[1] Ben uzun yürüyüşleri sevmem, özellikle de kışın." }
+        ]
+      },
+      {
+        id: 254,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "evil",
+        pos: "noun/adjective (Uncountable)",
+        pronunciation: "ivıl",
+        meanings: ["[1] kötülük", "[2] şeytani şey"],
+        examples: [
+          { en: "[1] You can't stop all the evil in the world.", tr: "[1] Sen dünyadaki tüm kötülükleri sonlandıramazsın." },
+          { en: "[2] According to locals, it is an evil forest.", tr: "[2] Yerlilere göre orası şeytani bir orman." }
+        ]
+      },
+      {
+        id: 255,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "excited",
+        pos: "adjective",
+        pronunciation: "iksaytıd",
+        meanings: ["[1] heyecanlı"],
+        examples: [
+          { en: "[1] Why are you so excited today?", tr: "[1] Sen bugün neden bu kadar heyecanlısın?" }
+        ]
+      },
+      {
+        id: 256,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "exciting",
+        pos: "adjective",
+        pronunciation: "iksayting",
+        meanings: ["[1] heyecan verici"],
+        examples: [
+          { en: "[1] The race itself was very exciting.", tr: "[1] Yarışın kendisi çok heyecan vericiydi." }
+        ]
+      },
+      {
+        id: 257,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "exit",
+        pos: "verb/noun",
+        pronunciation: "eksıt",
+        meanings: ["[1] çıkmak", "[2] çıkış"],
+        examples: [
+          { en: "[1] The singer exited from the rear door.", tr: "[1] Şarkıcı arka kapıdan çıktı." },
+          { en: "[2] Please walk towards the exits slowly.", tr: "[2] Lütfen yavaşça çıkışlara doğru yürüyün." }
+        ]
+      },
+      {
+        id: 258,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "experiment",
+        pos: "noun",
+        pronunciation: "iksperımınt",
+        meanings: ["[1] deney"],
+        examples: [
+          { en: "[1] They carried out a series of experiments on it.", tr: "[1] Onlar onun üzerinde bir dizi deney yaptı." }
+        ]
+      },
+      {
+        id: 259,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "expert",
+        pos: "noun",
+        pronunciation: "ekspırt",
+        meanings: ["[1] uzman, bilirkişi"],
+        examples: [
+          { en: "[1] The company will need an expert opinion.", tr: "[1] Şirketin bir uzman görüşüne ihtiyacı olacak." }
+        ]
+      },
+      {
+        id: 260,
+        unitNum: 13,
+        unit: "13. ÜNİTE",
+        word: "eye",
+        pos: "noun/verb",
+        pronunciation: "ay",
+        meanings: ["[1] göz", "[2] dikkatle izlemek"],
+        examples: [
+          { en: "[1] Maria's eyes were filled with tears.", tr: "[1] Maria'nın gözleri yaşla doluydu." },
+          { en: "[2] They eyed each other for a while.", tr: "[2] Onlar birbirlerini bir süre dikkatle izledi." }
+        ]
+      },
+
+      // ==================== 14. ÜNİTE (261 - 280) ====================
+      {
+        id: 261,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "face",
+        pos: "noun/verb",
+        pronunciation: "feys",
+        meanings: ["[1] yüz", "[2] yüzleşmek"],
+        examples: [
+          { en: "[1] Her face was white with fear.", tr: "[1] Onun yüzü korkudan bembeyaz olmuştu." },
+          { en: "[2] The prime minister is facing a big challenge.", tr: "[2] Başbakan büyük bir güçlükle yüzleşiyor." }
+        ]
+      },
+      {
+        id: 262,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "family",
+        pos: "noun",
+        pronunciation: "femli",
+        meanings: ["[1] aile"],
+        examples: [
+          { en: "[1] Do you know the family next door?", tr: "[1] Sen yan dairedeki aileyi tanıyor musun?" }
+        ]
+      },
+      {
+        id: 263,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fan",
+        pos: "noun/verb",
+        pronunciation: "fen",
+        meanings: ["[1] hayran", "[2] vantilatör, fan", "[3] körüklemek"],
+        examples: [
+          { en: "[1] Ashley is a great fan of classical music.", tr: "[1] Ashley büyük bir klasik müzik hayranı." },
+          { en: "[2] We'll need large fans on the ceilings.", tr: "[2] Tavanlarda büyük fanlara ihtiyacımız olacak." },
+          { en: "[3] Strong winds fan the flames.", tr: "[3] Güçlü rüzgarlar alevleri körüklüyor." }
+        ]
+      },
+      {
+        id: 264,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fantastic",
+        pos: "adjective",
+        pronunciation: "fentastik",
+        meanings: ["[1] harika", "[2] fantastik"],
+        examples: [
+          { en: "[1] Sandra has a fantastic social life.", tr: "[1] Sandra'nın harika bir sosyal hayatı var." },
+          { en: "[2] That idea sounds a bit fantastic.", tr: "[2] O fikir kulağa biraz fantastik geliyor." }
+        ]
+      },
+      {
+        id: 265,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "far",
+        pos: "adjective",
+        pronunciation: "far",
+        meanings: ["[1] uzak, uzakta"],
+        examples: [
+          { en: "[1] How far can you see without glasses?", tr: "[1] Gözlükler olmadan ne kadar uzağı görebiliyorsun?" }
+        ]
+      },
+      {
+        id: 266,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fashion",
+        pos: "noun",
+        pronunciation: "feşın",
+        meanings: ["[1] moda", "[2] biçim"],
+        examples: [
+          { en: "[1] The fashion world has its own rules.", tr: "[1] Moda dünyasının kendi kuralları vardır." },
+          { en: "[2] These devices work in a similar fashion.", tr: "[2] Bu cihazlar benzer biçimde çalışıyor." }
+        ]
+      },
+      {
+        id: 267,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fat",
+        pos: "adjective/noun",
+        pronunciation: "fet",
+        meanings: ["[1] şişman", "[2] yağ"],
+        examples: [
+          { en: "[1] There was a fat lady in front of me.", tr: "[1] Önümde şişman bir hanım vardı." },
+          { en: "[2] Everything I eat turns to fat.", tr: "[2] Yediğim her şey yağa dönüşüyor." }
+        ]
+      },
+      {
+        id: 268,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "favorite",
+        pos: "adjective (British: favourite)",
+        pronunciation: "fevrıt",
+        meanings: ["[1] favori, en sevilen"],
+        examples: [
+          { en: "[1] Her favorite writer is Dostoyevski.", tr: "[1] Onun favori yazarı Dostoyevski." }
+        ]
+      },
+      {
+        id: 269,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "feel",
+        pos: "verb (feel-felt-felt)",
+        pronunciation: "fiıl",
+        meanings: ["[1] hissetmek", "[2] dokunmak"],
+        examples: [
+          { en: "[1] Don't worry, you won't feel a thing.", tr: "[1] Merak etmeyin, hiçbir şey hissetmeyeceksiniz." },
+          { en: "[2] The doctor felt his forehead but it was cold.", tr: "[2] Doktor onun alnına dokundu ama soğuktu." }
+        ]
+      },
+      {
+        id: 270,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "female",
+        pos: "adjective/noun",
+        pronunciation: "fiimeyl",
+        meanings: ["[1] dişi", "[2] kadın"],
+        examples: [
+          { en: "[1] Female spiders are more dangerous.", tr: "[1] Dişi örümcekler daha tehlikelidir." },
+          { en: "[2] Over half of the staff are female.", tr: "[2] Çalışanların yarısından fazlası kadın." }
+        ]
+      },
+      {
+        id: 271,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fight",
+        pos: "noun/verb (fight-fought-fought)",
+        pronunciation: "fayt",
+        meanings: ["[1] kavga, mücadele", "[2] kavga etmek"],
+        examples: [
+          { en: "[1] Her son was always getting into fights at school.", tr: "[1] Onun oğlu sürekli okulda kavgalara karışıyordu." },
+          { en: "[2] They were fighting over a girl.", tr: "[2] Onlar bir kız yüzünden kavga ediyorlardı." }
+        ]
+      },
+      {
+        id: 272,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "file",
+        pos: "noun/verb",
+        pronunciation: "fayl",
+        meanings: ["[1] dosya", "[2] dosyalamak", "[3] eğe, törpü"],
+        examples: [
+          { en: "[1] They have a copy of the court file.", tr: "[1] Onlar mahkeme dosyasının bir örneğine sahip." },
+          { en: "[2] They are all filed alphabetically.", tr: "[2] Onların hepsi alfabetik olarak dosyalanmıştır." },
+          { en: "[3] You should use a quality nail file.", tr: "[3] Kaliteli bir tırnak törpüsü kullanmalısın." }
+        ]
+      },
+      {
+        id: 273,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "filter",
+        pos: "noun/verb",
+        pronunciation: "filtır",
+        meanings: ["[1] filtre", "[2] süzmek"],
+        examples: [
+          { en: "[1] We installed new filters into your car.", tr: "[1] Biz arabanıza yeni filtreler taktık." },
+          { en: "[2] The water in the tank is constantly filtered.", tr: "[2] Depodaki su sürekli olarak süzülüyor." }
+        ]
+      },
+      {
+        id: 274,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "finally",
+        pos: "adverb",
+        pronunciation: "faynıli",
+        meanings: ["[1] en sonunda"],
+        examples: [
+          { en: "[1] We finally agreed on a plan.", tr: "[1] Biz en sonunda bir plan üzerinde anlaştık." }
+        ]
+      },
+      {
+        id: 275,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "find",
+        pos: "verb/noun (find-found-found)",
+        pronunciation: "faynd",
+        meanings: ["[1] bulmak", "[2] buluş, keşif"],
+        examples: [
+          { en: "[1] I can't find the right answer.", tr: "[1] Ben doğru cevabı bulamıyorum." },
+          { en: "[2] These are very important archaeological finds.", tr: "[2] Bunlar çok önemli arkeolojik keşifler." }
+        ]
+      },
+      {
+        id: 276,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fine",
+        pos: "adjective/noun",
+        pronunciation: "fayn",
+        meanings: ["[1] iyi, hoş", "[2] ince", "[3] para cezası"],
+        examples: [
+          { en: "[1] In theory, it's a fine idea.", tr: "[1] Teoride bu hoş bir fikir." },
+          { en: "[2] The ship has come to rest on the fine sand.", tr: "[2] Gemi ince kuma oturdu." },
+          { en: "[3] I haven't received any parking fines so far.", tr: "[3] Ben şu ana kadar hiç park cezası almadım." }
+        ]
+      },
+      {
+        id: 277,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "finish",
+        pos: "verb/noun",
+        pronunciation: "finiş",
+        meanings: ["[1] bitirmek", "[2] sona ermek", "[3] bitiş, son"],
+        examples: [
+          { en: "[1] Margret finished the ironing.", tr: "[1] Margret ütü yapmayı bitirdi." },
+          { en: "[2] Work-hours finish at around 6 pm.", tr: "[2] Mesai saatleri akşam 6 civarında sona eriyor." },
+          { en: "[3] From start to finish he believed in me.", tr: "[3] O başından sonuna kadar bana inandı." }
+        ]
+      },
+      {
+        id: 278,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fireplace",
+        pos: "noun",
+        pronunciation: "fayırpleys",
+        meanings: ["[1] şömine"],
+        examples: [
+          { en: "[1] A fire was burning in the ancient fireplace.", tr: "[1] Antika şöminede bir ateş yanıyordu." }
+        ]
+      },
+      {
+        id: 279,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "first",
+        pos: "adjective",
+        pronunciation: "först",
+        meanings: ["[1] birinci, ilk"],
+        examples: [
+          { en: "[1] Ella was his first girlfriend.", tr: "[1] Onun ilk kız arkadaşı Ella'ydı." }
+        ]
+      },
+      {
+        id: 280,
+        unitNum: 14,
+        unit: "14. ÜNİTE",
+        word: "fishing",
+        pos: "noun (Uncountable)",
+        pronunciation: "fişing",
+        meanings: ["[1] balık tutma", "[2] balıkçılık"],
+        examples: [
+          { en: "[1] Fishing is one of my hobbies.", tr: "[1] Balık tutmak hobilerimden birisidir." },
+          { en: "[2] Fishing is a major economical activity in Japan.", tr: "[2] Balıkçılık Japonya'da önemli bir ekonomik faaliyettir." }
+        ]
+      },
+
+      // ==================== 15. ÜNİTE (281 - 300) ====================
+      {
+        id: 281,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "flag",
+        pos: "noun",
+        pronunciation: "fleg",
+        meanings: ["[1] bayrak"],
+        examples: [
+          { en: "[1] They raised the white flag and surrendered.", tr: "[1] Onlar beyaz bayrağı çekti ve teslim oldu." }
+        ]
+      },
+      {
+        id: 282,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "flame",
+        pos: "noun",
+        pronunciation: "fleym",
+        meanings: ["[1] alev"],
+        examples: [
+          { en: "[1] The heat from the flames was so intense.", tr: "[1] Alevlerden gelen sıcaklık çok yüksekti." }
+        ]
+      },
+      {
+        id: 283,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "flood",
+        pos: "noun/verb",
+        pronunciation: "flad",
+        meanings: ["[1] sel", "[2] sel basmak", "[3] taşmak"],
+        examples: [
+          { en: "[1] Five people were killed in the flood.", tr: "[1] Selde beş kişi hayatını kaybetti." },
+          { en: "[2] The houses by the river were flooded.", tr: "[2] Nehrin kenarındaki evleri sel bastı." },
+          { en: "[3] The rain caused rivers to flood.", tr: "[3] Yağmur nehirlerin taşmasına neden oldu." }
+        ]
+      },
+      {
+        id: 284,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "floor",
+        pos: "noun",
+        pronunciation: "flor",
+        meanings: ["[1] yer, zemin", "[2] kat"],
+        examples: [
+          { en: "[1] Jack's sitting on the floor watching TV.", tr: "[1] Jack yerde oturmuş, televizyon izliyor." },
+          { en: "[2] Rob works on the thirteenth floor.", tr: "[2] Rob on üçüncü katta çalışıyor." }
+        ]
+      },
+      {
+        id: 285,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "flower",
+        pos: "noun",
+        pronunciation: "flauır",
+        meanings: ["[1] çiçek"],
+        examples: [
+          { en: "[1] There were beautiful wild flowers in the field.", tr: "[1] Tarlada güzel, kır çiçekleri vardı." }
+        ]
+      },
+      {
+        id: 286,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "fold",
+        pos: "verb/noun",
+        pronunciation: "fold",
+        meanings: ["[1] katlamak", "[2] kat"],
+        examples: [
+          { en: "[1] Simon folded the letter carefully.", tr: "[1] Simon mektubu dikkatlice katladı." },
+          { en: "[2] Make another fold and place it in the envelope.", tr: "[2] Bir kat daha yap ve onu zarfa yerleştir." }
+        ]
+      },
+      {
+        id: 287,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "folder",
+        pos: "noun",
+        pronunciation: "foldır",
+        meanings: ["[1] klasör"],
+        examples: [
+          { en: "[1] You should group related documents in folders.", tr: "[1] Benzer dökümanları klasörlerde gruplamalısın." }
+        ]
+      },
+      {
+        id: 288,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "follow",
+        pos: "verb",
+        pronunciation: "falo",
+        meanings: ["[1] izlemek, peşinden gelmek", "[2] uymak"],
+        examples: [
+          { en: "[1] Please follow me, madam.", tr: "[1] Lütfen beni izleyin hanımefendi." },
+          { en: "[2] Victor followed the instructions carefully.", tr: "[2] Victor talimatlara harfiyen uydu." }
+        ]
+      },
+      {
+        id: 289,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "food",
+        pos: "noun",
+        pronunciation: "fuud",
+        meanings: ["[1] yiyecek, gıda"],
+        examples: [
+          { en: "[1] We are going to need lots of food and water.", tr: "[1] Bizim bol miktarda yiyeceğe ve suya ihtiyacımız olacak." }
+        ]
+      },
+      {
+        id: 290,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "fool",
+        pos: "noun/verb",
+        pronunciation: "fuul",
+        meanings: ["[1] ahmak", "[2] aldatmak, kandırmak"],
+        examples: [
+          { en: "[1] I accepted her offer right away, like a fool.", tr: "[1] Ben ahmak gibi, onun teklifini hemen kabul ettim." },
+          { en: "[2] His appearance may fool you at first.", tr: "[2] Onun görüntüsü ilk başta sizi aldatabilir." }
+        ]
+      },
+      {
+        id: 291,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "forehead",
+        pos: "noun",
+        pronunciation: "forhed",
+        meanings: ["[1] alın"],
+        examples: [
+          { en: "[1] There was a deep scar on his forehead.", tr: "[1] Onun alnında derin bir yara izi vardı." }
+        ]
+      },
+      {
+        id: 292,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "forget",
+        pos: "verb (forget-forgot-forgotten)",
+        pronunciation: "forget",
+        meanings: ["[1] unutmak"],
+        examples: [
+          { en: "[1] Olivia forgot where she left the car.", tr: "[1] Olivia arabayı nereye bıraktığını unuttu." }
+        ]
+      },
+      {
+        id: 293,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "forgive",
+        pos: "verb (forgive-forgave-forgiven)",
+        pronunciation: "forgiv",
+        meanings: ["[1] affetmek"],
+        examples: [
+          { en: "[1] I will never forgive myself!", tr: "[1] Ben kendimi asla affetmeyeceğim!" }
+        ]
+      },
+      {
+        id: 294,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "fork",
+        pos: "noun",
+        pronunciation: "fork",
+        meanings: ["[1] çatal"],
+        examples: [
+          { en: "[1] Put the knives and forks on the table.", tr: "[1] Bıçakları ve çatalları masanın üstüne koy." }
+        ]
+      },
+      {
+        id: 295,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "freckle",
+        pos: "noun",
+        pronunciation: "frekıl",
+        meanings: ["[1] çil"],
+        examples: [
+          { en: "[1] Emma has freckles all over her face.", tr: "[1] Emma'nın yüzünün her yerinde çiller var." }
+        ]
+      },
+      {
+        id: 296,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "free",
+        pos: "adjective",
+        pronunciation: "fri",
+        meanings: ["[1] özgür", "[2] bedava, ücretsiz", "[3] boş"],
+        examples: [
+          { en: "[1] The animals in this park are free.", tr: "[1] Bu parktaki hayvanlar özgürdür." },
+          { en: "[2] All students are offered free accommodation.", tr: "[2] Tüm öğrencilere ücretsiz konaklama sunuluyor." },
+          { en: "[3] Is this seat free?", tr: "[3] Bu koltuk boş mu?" }
+        ]
+      },
+      {
+        id: 297,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "freeze",
+        pos: "verb (freeze-froze-frozen)",
+        pronunciation: "friiz",
+        meanings: ["[1] donmak", "[2] dondurmak"],
+        examples: [
+          { en: "[1] I'm afraid the water pipes will freeze.", tr: "[1] Korkarım ki su boruları donacak." },
+          { en: "[2] You can freeze the extra apricots.", tr: "[2] Fazla kayısıları dondurabilirsin." }
+        ]
+      },
+      {
+        id: 298,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "fresh",
+        pos: "adjective",
+        pronunciation: "freş",
+        meanings: ["[1] taze", "[2] temiz", "[3] tatlı"],
+        examples: [
+          { en: "[1] The beans are so fresh.", tr: "[1] Fasulyeler çok taze." },
+          { en: "[2] Sally opened the window to get some fresh air.", tr: "[2] Sally temiz hava almak için pencereyi açtı." },
+          { en: "[3] We must find fresh water urgently.", tr: "[3] Biz acilen tatlı su bulmalıyız." }
+        ]
+      },
+      {
+        id: 299,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "fridge",
+        pos: "noun",
+        pronunciation: "fric",
+        meanings: ["[1] buzdolabı"],
+        examples: [
+          { en: "[1] You had better keep the eggs in the fridge.", tr: "[1] Yumurtaları buzdolabında saklasan iyi olur." }
+        ]
+      },
+      {
+        id: 300,
+        unitNum: 15,
+        unit: "15. ÜNİTE",
+        word: "friend",
+        pos: "noun/verb",
+        pronunciation: "frend",
+        meanings: ["[1] arkadaş", "[2] arkadaş olarak eklemek"],
+        examples: [
+          { en: "[1] Her best friend got married last week.", tr: "[1] Geçen hafta onun en iyi arkadaşı evlendi." },
+          { en: "[2] I will friend him on Instagram.", tr: "[2] Ben onu Instagram'da arkadaş olarak ekleyeceğim." }
+        ]
+      }
+    ];
+
+    /**
+     * LocalStorage Kalıcılık Katmanı
+     */
+    const STORAGE_KEY = 'kelime_kasasi_v2_storage';
+
+    function getDefaultSavedState() {
+      return {
+        settings: {
+          unitSelection: 'ALL',
+          languageMode: 'en-tr',
+          studyMode: 'memorize',
+          orderMode: 'sequential'
+        },
+        totals: {
+          correct: 0,
+          wrong: 0
+        },
+        wordStats: {},
+        sessionsCompleted: 0
+      };
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultSavedState();
+
+        const parsed = JSON.parse(raw);
+        const s = parsed && typeof parsed.settings === 'object' ? parsed.settings : {};
+        const t = parsed && typeof parsed.totals === 'object' ? parsed.totals : {};
+
+        return {
+          settings: {
+            unitSelection:
+              s.unitSelection === 'ALL' ||
+              (typeof s.unitSelection === 'number' && s.unitSelection >= 1 && s.unitSelection <= 15)
+                ? s.unitSelection
+                : 'ALL',
+            languageMode: s.languageMode === 'tr-en' ? 'tr-en' : 'en-tr',
+            studyMode: s.studyMode === 'writing' ? 'writing' : 'memorize',
+            orderMode: s.orderMode === 'shuffled' ? 'shuffled' : 'sequential'
+          },
+          totals: {
+            correct: typeof t.correct === 'number' && t.correct >= 0 ? t.correct : 0,
+            wrong: typeof t.wrong === 'number' && t.wrong >= 0 ? t.wrong : 0
+          },
+          wordStats: parsed && typeof parsed.wordStats === 'object' ? parsed.wordStats : {},
+          sessionsCompleted:
+            typeof parsed.sessionsCompleted === 'number' && parsed.sessionsCompleted >= 0
+              ? parsed.sessionsCompleted
+              : 0
+        };
+      } catch (err) {
+        return getDefaultSavedState();
+      }
+    }
+
+    function saveStateToStorage(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        // Depolama kısıtlıysa güvenli devam et
+      }
+    }
+
+    function persistPreferences() {
+      try {
+        const current = loadSavedState();
+        current.settings = {
+          unitSelection: state.unitSelection,
+          languageMode: state.languageMode,
+          studyMode: state.studyMode,
+          orderMode: state.orderMode
+        };
+        saveStateToStorage(current);
+      } catch (err) {
+        // Güvenli devam et
+      }
+    }
+
+    function persistOutcome(wordId, isCorrect) {
+      try {
+        const current = loadSavedState();
+        current.settings = {
+          unitSelection: state.unitSelection,
+          languageMode: state.languageMode,
+          studyMode: state.studyMode,
+          orderMode: state.orderMode
+        };
+        current.totals = {
+          correct: (current.totals.correct || 0) + (isCorrect ? 1 : 0),
+          wrong: (current.totals.wrong || 0) + (isCorrect ? 0 : 1)
+        };
+        const prevWord = current.wordStats[wordId] || { correct: 0, wrong: 0, lastReviewed: null };
+        current.wordStats[wordId] = {
+          correct: prevWord.correct + (isCorrect ? 1 : 0),
+          wrong: prevWord.wrong + (isCorrect ? 0 : 1),
+          lastReviewed: Date.now()
+        };
+        saveStateToStorage(current);
+      } catch (err) {
+        // Güvenli devam et
+      }
+    }
+
+    function persistSessionFinished() {
+      try {
+        const current = loadSavedState();
+        current.sessionsCompleted = (current.sessionsCompleted || 0) + 1;
+        saveStateToStorage(current);
+      } catch (err) {
+        // Güvenli devam et
+      }
+    }
+
+    /**
+     * Gerçek Amerikan İngilizcesi (US) Sesli Telaffuz Motoru
+     */
+    const PronunciationEngine = (() => {
+      let cachedVoices = [];
+      let fallbackAudio = null;
+
+      function refreshVoices() {
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            const list = window.speechSynthesis.getVoices();
+            if (list && list.length) {
+              cachedVoices = list;
+            }
+          }
+        } catch (err) {
+          // Güvenli devam et
+        }
+        return cachedVoices;
+      }
+
+      function pickAmericanVoice() {
+        const voices = refreshVoices();
+        if (!voices.length) return null;
+
+        const usMatches = voices.filter(
+          v => v.lang && v.lang.toLowerCase().replace('_', '-') === 'en-us'
+        );
+        if (usMatches.length) {
+          return (
+            usMatches.find(v => /Natural|Online|Google|Samantha|Jenny|Guy|Aria|Ava|Andrew|Microsoft/i.test(v.name)) ||
+            usMatches[0]
+          );
+        }
+
+        const anyEnglish = voices.filter(
+          v => v.lang && v.lang.toLowerCase().startsWith('en')
+        );
+        return anyEnglish.length ? anyEnglish[0] : null;
+      }
+
+      function initAudioElement() {
+        try {
+          if (typeof Audio !== 'undefined' && !fallbackAudio) {
+            fallbackAudio = new Audio();
+            fallbackAudio.preload = 'none';
+          }
+        } catch (err) {
+          fallbackAudio = null;
+        }
+      }
+
+      function playNetworkDictionaryAudio(word, onDone) {
+        try {
+          initAudioElement();
+          if (!fallbackAudio) {
+            if (onDone) onDone();
+            return;
+          }
+          const cleanWord = encodeURIComponent(String(word || '').trim().toLowerCase());
+          fallbackAudio.pause();
+          fallbackAudio.src = `https://dict.youdao.com/dictvoice?audio=${cleanWord}&type=2`;
+
+          const finish = () => {
+            if (onDone) onDone();
+          };
+          fallbackAudio.onended = finish;
+          fallbackAudio.onerror = finish;
+
+          const playPromise = fallbackAudio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(finish);
+          }
+        } catch (err) {
+          if (onDone) onDone();
+        }
+      }
+
+      try {
+        initAudioElement();
+        refreshVoices();
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+      } catch (err) {
+        // Güvenli devam et
+      }
+
+      function preloadWord(word) {
+        try {
+          if (!word) return;
+          refreshVoices();
+        } catch (err) {
+          // Güvenli devam et
+        }
+      }
+
+      function speak(word, buttonEl) {
+        try {
+          const text = String(word || '').trim();
+          if (!text) return;
+
+          if (buttonEl) {
+            buttonEl.classList.add('speaking');
+          }
+
+          const clearVisual = () => {
+            if (buttonEl) buttonEl.classList.remove('speaking');
+          };
+
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (e) {
+              // Yoksay
+            }
+
+            const voice = pickAmericanVoice();
+            const voicesAvailable = cachedVoices.length > 0;
+
+            if (voicesAvailable && !voice) {
+              playNetworkDictionaryAudio(text, clearVisual);
+              return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            if (voice) {
+              utterance.voice = voice;
+              utterance.lang = voice.lang || 'en-US';
+            }
+            utterance.rate = 0.92;
+            utterance.pitch = 1.0;
+
+            let completed = false;
+            const guardTimer = setTimeout(() => {
+              if (!completed) {
+                completed = true;
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                clearVisual();
+              }
+            }, 2600);
+
+            utterance.onend = () => {
+              clearTimeout(guardTimer);
+              completed = true;
+              clearVisual();
+            };
+
+            utterance.onerror = () => {
+              clearTimeout(guardTimer);
+              if (!completed) {
+                completed = true;
+                playNetworkDictionaryAudio(text, clearVisual);
+              }
+            };
+
+            window.speechSynthesis.speak(utterance);
+            return;
+          }
+
+          playNetworkDictionaryAudio(text, clearVisual);
+        } catch (err) {
+          if (buttonEl) buttonEl.classList.remove('speaking');
+        }
+      }
+
+      return { speak, preloadWord };
+    })();
+
+    /**
+     * Uygulama Durumu (State)
+     */
+    const initialStorage = loadSavedState();
+
+    const state = {
+      screen: 'home', // 'home' | 'settings' | 'study' | 'summary' | 'dictionary'
+      lastRenderedScreen: null,
+      unitSelection: initialStorage.settings.unitSelection,
+      languageMode: initialStorage.settings.languageMode,
+      studyMode: initialStorage.settings.studyMode,
+      orderMode: initialStorage.settings.orderMode,
+      deck: [],
+      currentIndex: 0,
+      userAnswer: '',
+      isReviewOpen: false,
+      autoMatch: null,
+      sessionCorrect: 0,
+      sessionWrong: 0,
+      wrongWords: [],
+      searchQuery: ''
+    };
+
+    /**
+     * Yazım Kontrolü ve Metin Yardımcıları
+     */
+    function normalizeAnswer(str) {
+      return String(str || '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/\[\d+\]/g, '')
+        .replace(/\([^)]*\)/g, '')
+        .replace(/[.…'’"?!]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checkWritingMatch(userInput, wordObj, langMode) {
+      const normalized = normalizeAnswer(userInput);
+      if (!normalized) return false;
+
+      const tokens = normalized
+        .split(/[,;/]/)
+        .map(part => normalizeAnswer(part))
+        .filter(Boolean);
+
+      if (!tokens.length) return false;
+
+      if (langMode === 'tr-en') {
+        const expectedEn = normalizeAnswer(wordObj.word);
+        return tokens.some(t => t === expectedEn);
+      }
+
+      const acceptedMeanings = [];
+      wordObj.meanings.forEach(raw => {
+        const withoutNum = raw.replace(/^\[\d+\]\s*/, '');
+        const whole = normalizeAnswer(withoutNum);
+        if (whole) acceptedMeanings.push(whole);
+
+        withoutNum.split(/[,;/]/).forEach(seg => {
+          const part = normalizeAnswer(seg);
+          if (part) acceptedMeanings.push(part);
+        });
+      });
+
+      return tokens.some(t => acceptedMeanings.includes(t));
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"');
+    }
+
+    /**
+     * SVG İkonlar ve Ortak Üst Başlık
+     */
+    function backArrowSvg() {
+      return `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      `;
+    }
+
+    function speakerSvg(sizeClass = 'w-5 h-5') {
+      return `
+        <svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      `;
+    }
+
+    function renderSubHeader(title, onBackClick) {
+      return `
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+          <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between relative">
+            <button
+              type="button"
+              onclick="${onBackClick}"
+              aria-label="Geri Dön"
+              class="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 active:bg-blue-100 active:scale-95 text-slate-700 flex items-center justify-center transition-colors duration-150 z-10"
+            >
+              ${backArrowSvg()}
+            </button>
+            <h1 class="absolute inset-x-0 text-center text-lg sm:text-xl font-bold tracking-tight text-slate-900 pointer-events-none px-14 truncate">
+              ${escapeHtml(title)}
+            </h1>
+            <div class="w-11 h-11"></div>
+          </div>
+        </header>
+      `;
+    }
+
+    /**
+     * Gezinme ve Oturum Yönetimi
+     */
+    function goHome() {
+      state.screen = 'home';
+      state.isReviewOpen = false;
+      render();
+    }
+
+    function openSettings() {
+      state.screen = 'settings';
+      state.isReviewOpen = false;
+      render();
+    }
+
+    function openDictionary() {
+      state.screen = 'dictionary';
+      render();
+    }
+
+    function refreshSettingsInPlace() {
+      const container = document.getElementById('settings-sections');
+      if (container) {
+        container.innerHTML = buildSettingsSectionsHtml();
+      } else {
+        render();
+      }
+    }
+
+    function selectUnit(unitVal) {
+      if (state.unitSelection === unitVal) return;
+      state.unitSelection = unitVal;
+      persistPreferences();
+      refreshSettingsInPlace();
+    }
+
+    function selectLanguageMode(mode) {
+      if (state.languageMode === mode) return;
+      state.languageMode = mode;
+      persistPreferences();
+      refreshSettingsInPlace();
+    }
+
+    function selectStudyMode(mode) {
+      if (state.studyMode === mode) return;
+      state.studyMode = mode;
+      persistPreferences();
+      refreshSettingsInPlace();
+    }
+
+    function selectOrderMode(mode) {
+      if (state.orderMode === mode) return;
+      state.orderMode = mode;
+      persistPreferences();
+      refreshSettingsInPlace();
+    }
+
+    function getFilteredWords() {
+      if (state.unitSelection === 'ALL') {
+        return [...VOCABULARY_DATA];
+      }
+      return VOCABULARY_DATA.filter(item => item.unitNum === state.unitSelection);
+    }
+
+    function startSession(overrideDeck = null) {
+      persistPreferences();
+      const source = overrideDeck ? [...overrideDeck] : getFilteredWords();
+      if (!source.length) return;
+
+      state.deck = state.orderMode === 'shuffled' ? shuffleArray(source) : source;
+      state.currentIndex = 0;
+      state.userAnswer = '';
+      state.isReviewOpen = false;
+      state.autoMatch = null;
+      state.sessionCorrect = 0;
+      state.sessionWrong = 0;
+      state.wrongWords = [];
+      state.screen = 'study';
+
+      if (state.deck[0]) {
+        PronunciationEngine.preloadWord(state.deck[0].word);
+      }
+
+      render();
+
+      if (state.studyMode === 'writing') {
+        setTimeout(() => {
+          const el = document.getElementById('writing-input');
+          if (el) el.focus();
+        }, 25);
+      }
+    }
+
+    function retryWrongDeck() {
+      if (!state.wrongWords.length) return;
+      startSession(state.wrongWords);
+    }
+
+    function openAnswerCheck() {
+      const current = state.deck[state.currentIndex];
+      if (!current) return;
+
+      PronunciationEngine.preloadWord(current.word);
+
+      if (state.studyMode === 'writing') {
+        const inputEl = document.getElementById('writing-input');
+        if (inputEl) {
+          state.userAnswer = inputEl.value;
+        }
+        state.autoMatch = checkWritingMatch(state.userAnswer, current, state.languageMode);
+      } else {
+        state.autoMatch = null;
+      }
+
+      state.isReviewOpen = true;
+      render();
+    }
+
+    function markWord(isCorrect) {
+      const current = state.deck[state.currentIndex];
+      if (!current) return;
+
+      if (isCorrect) {
+        state.sessionCorrect += 1;
+      } else {
+        state.sessionWrong += 1;
+        state.wrongWords.push(current);
+      }
+
+      persistOutcome(current.id, isCorrect);
+
+      state.isReviewOpen = false;
+      state.userAnswer = '';
+      state.autoMatch = null;
+
+      if (state.currentIndex + 1 < state.deck.length) {
+        state.currentIndex += 1;
+        const nextWord = state.deck[state.currentIndex];
+        if (nextWord) {
+          PronunciationEngine.preloadWord(nextWord.word);
+        }
+        render();
+
+        if (state.studyMode === 'writing') {
+          setTimeout(() => {
+            const el = document.getElementById('writing-input');
+            if (el) el.focus();
+          }, 25);
+        }
+      } else {
+        persistSessionFinished();
+        state.screen = 'summary';
+        render();
+      }
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      updateDictionaryList();
+    }
+
+    /**
+     * Ekran Çiziciler (Renderers)
+     */
+    function renderHome(enterClass) {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center px-5 py-12 ${enterClass}">
+          <div class="w-full max-w-md text-center space-y-8">
+            <div>
+              <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                KELİME KASASI
+              </h1>
+            </div>
+
+            <div class="space-y-3.5 pt-1">
+              <button
+                type="button"
+                onclick="openSettings()"
+                class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-base sm:text-lg shadow-sm transition-colors duration-150"
+              >
+                Çalışmaya Başla
+              </button>
+
+              <button
+                type="button"
+                onclick="openDictionary()"
+                class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-base sm:text-lg shadow-sm transition-colors duration-150"
+              >
+                Sözlük
+              </button>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderCheckOption({ label, selected, onClick }) {
+      return `
+        <button
+          type="button"
+          onclick="${onClick}"
+          aria-pressed="${selected}"
+          class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border text-left transition-colors duration-150 ${
+            selected
+              ? 'bg-blue-50/80 border-blue-600 text-slate-900'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+          }"
+        >
+          <span class="text-sm sm:text-base font-semibold ${selected ? 'text-blue-950' : 'text-slate-700'}">
+            ${escapeHtml(label)}
+          </span>
+          <span
+            class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors duration-150 ${
+              selected
+                ? 'bg-blue-600 border-blue-600 text-white'
+                : 'bg-white border-slate-300 text-transparent'
+            }"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+        </button>
+      `;
+    }
+
+    function buildSettingsSectionsHtml() {
+      const isAll = state.unitSelection === 'ALL';
+      const selectedCount = getFilteredWords().length;
+
+      let unitButtons = `
+        <button
+          type="button"
+          onclick="selectUnit('ALL')"
+          aria-pressed="${isAll}"
+          class="col-span-2 sm:col-span-3 h-11 px-3 rounded-xl text-xs sm:text-sm font-bold border flex items-center justify-center transition-colors duration-150 ${
+            isAll
+              ? 'bg-blue-600 text-white border-blue-600'
+              : 'bg-slate-50/70 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
+          }"
+        >
+          Tümü
+        </button>
+      `;
+
+      for (let u = 1; u <= 15; u++) {
+        const active = !isAll && state.unitSelection === u;
+        unitButtons += `
+          <button
+            type="button"
+            onclick="selectUnit(${u})"
+            aria-pressed="${active}"
+            class="h-11 rounded-xl text-sm font-bold border flex items-center justify-center transition-colors duration-150 ${
+              active
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-slate-50/70 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
+            }"
+          >
+            ${u}
+          </button>
+        `;
+      }
+
+      return `
+        <!-- 1. Ünite Seçimi -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Ünite Seçimi</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+              ${isAll ? 'Tüm Üniteler' : `${state.unitSelection}. Ünite`} (${selectedCount} kelime)
+            </span>
+          </div>
+          <div class="grid grid-cols-5 sm:grid-cols-8 gap-2">
+            ${unitButtons}
+          </div>
+        </section>
+
+        <!-- 2. Dil Modu -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Dil Modu</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${renderCheckOption({
+              label: 'İngilizce - Türkçe',
+              selected: state.languageMode === 'en-tr',
+              onClick: "selectLanguageMode('en-tr')"
+            })}
+            ${renderCheckOption({
+              label: 'Türkçe - İngilizce',
+              selected: state.languageMode === 'tr-en',
+              onClick: "selectLanguageMode('tr-en')"
+            })}
+          </div>
+        </section>
+
+        <!-- 3. Çalışma Modu -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Çalışma Modu</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${renderCheckOption({
+              label: 'Ezber Modu',
+              selected: state.studyMode === 'memorize',
+              onClick: "selectStudyMode('memorize')"
+            })}
+            ${renderCheckOption({
+              label: 'Yazma Modu',
+              selected: state.studyMode === 'writing',
+              onClick: "selectStudyMode('writing')"
+            })}
+          </div>
+        </section>
+
+        <!-- 4. Sıralama Modu -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Sıralama Modu</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${renderCheckOption({
+              label: 'Sıralı',
+              selected: state.orderMode === 'sequential',
+              onClick: "selectOrderMode('sequential')"
+            })}
+            ${renderCheckOption({
+              label: 'Karışık',
+              selected: state.orderMode === 'shuffled',
+              onClick: "selectOrderMode('shuffled')"
+            })}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSettings(enterClass) {
+      return `
+        ${renderSubHeader('Çalışma Ayarları', 'goHome()')}
+        <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5 ${enterClass}">
+          <div id="settings-sections" class="space-y-5">
+            ${buildSettingsSectionsHtml()}
+          </div>
+
+          <div class="pt-2 pb-4 flex justify-center">
+            <button
+              type="button"
+              onclick="startSession()"
+              class="w-full sm:w-auto sm:min-w-[260px] py-4 px-8 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-colors duration-150"
+            >
+              Başla
+            </button>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStudy(enterClass) {
+      const current = state.deck[state.currentIndex];
+      if (!current) {
+        state.screen = 'summary';
+        return renderSummary(enterClass);
+      }
+
+      const isTrToEn = state.languageMode === 'tr-en';
+      const isWriting = state.studyMode === 'writing';
+      const title = isWriting ? 'Yazma Modu' : 'Ezber Modu';
+      const progressPct = Math.round(((state.currentIndex + 1) / state.deck.length) * 100);
+
+      const promptMain = isTrToEn
+        ? current.meanings.join(' • ')
+        : current.word;
+
+      const promptSub = isTrToEn
+        ? ''
+        : `<p class="text-sm sm:text-base font-medium text-slate-500">(${escapeHtml(current.pronunciation)})</p>`;
+
+      const speakerButton = !isTrToEn
+        ? `
+          <button
+            type="button"
+            onclick="PronunciationEngine.speak('${escapeJs(current.word)}', this)"
+            aria-label="Telaffuzu Dinle"
+            title="Telaffuzu Dinle"
+            class="speaker-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0"
+          >
+            ${speakerSvg('w-5 h-5')}
+          </button>
+        `
+        : '';
+
+      const writingBox = isWriting
+        ? `
+          <div class="w-full max-w-md mx-auto pt-2 space-y-2 text-left">
+            <label for="writing-input" class="block text-xs font-semibold text-slate-500">
+              ${isTrToEn ? 'İngilizce Karşılığı' : 'Türkçe Karşılığı (birden fazla anlamı virgül, noktalı virgül veya / ile ayırabilirsiniz)'}
+            </label>
+            <input
+              id="writing-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              value="${escapeHtml(state.userAnswer)}"
+              oninput="state.userAnswer = this.value"
+              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); openAnswerCheck(); }"
+              placeholder="${isTrToEn ? 'İngilizce kelimeyi yazın...' : 'Türkçe anlamını yazın...'}"
+              class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base text-slate-900 transition-colors duration-150"
+            />
+          </div>
+        `
+        : '';
+
+      const reviewOverlay = state.isReviewOpen ? renderReviewArea(current) : '';
+
+      return `
+        ${renderSubHeader(title, 'openSettings()')}
+        <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col justify-between ${enterClass}">
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+              <span class="text-slate-500">${state.currentIndex + 1} / ${state.deck.length}</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Doğru: ${state.sessionCorrect}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  Yanlış: ${state.sessionWrong}
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm text-center space-y-4">
+              <div class="flex items-center justify-center gap-3">
+                <h2 class="${isTrToEn ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'} font-extrabold tracking-tight text-slate-900 break-words">
+                  ${escapeHtml(promptMain)}
+                </h2>
+                ${speakerButton}
+              </div>
+
+              ${promptSub}
+
+              ${writingBox}
+            </div>
+          </div>
+
+          <div class="pt-6 pb-2 flex justify-center">
+            <button
+              type="button"
+              onclick="openAnswerCheck()"
+              class="w-full sm:w-auto sm:min-w-[240px] py-4 px-8 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-colors duration-150"
+            >
+              Kontrol Et
+            </button>
+          </div>
+        </main>
+        ${reviewOverlay}
+      `;
+    }
+
+    function renderReviewArea(wordObj) {
+      let writingStatus = '';
+      if (state.studyMode === 'writing') {
+        const typed = String(state.userAnswer || '').trim();
+        if (typed) {
+          writingStatus = state.autoMatch
+            ? `
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
+                <div class="font-bold">Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
+                <div class="text-xs text-emerald-700 mt-0.5">Doğru karşılıkla eşleşti.</div>
+              </div>
+            `
+            : `
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+                <div class="font-bold">Yazdığınız Yanıt: "${escapeHtml(typed)}"</div>
+                <div class="text-xs text-amber-700 mt-0.5">Tam eşleşme bulunamadı; aşağıdaki cevabı inceleyip seçim yapın.</div>
+              </div>
+            `;
+        } else {
+          writingStatus = `
+            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">
+              Yanıt alanı boş bırakıldı.
+            </div>
+          `;
+        }
+      }
+
+      const meaningsList = wordObj.meanings
+        .map(m => `<li class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(m)}</li>`)
+        .join('');
+
+      const examplesList = wordObj.examples
+        .map(ex => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <p class="text-sm font-medium text-slate-900 leading-snug">${escapeHtml(ex.en)}</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug">${escapeHtml(ex.tr)}</p>
+          </div>
+        `)
+        .join('');
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 screen-enter">
+          <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(wordObj.word)}</span>
+                  <span class="text-sm font-medium text-slate-500">(${escapeHtml(wordObj.pronunciation)})</span>
+                </div>
+                <div class="text-xs text-slate-400 font-medium">${escapeHtml(wordObj.pos)}</div>
+              </div>
+              <button
+                type="button"
+                onclick="PronunciationEngine.speak('${escapeJs(wordObj.word)}', this)"
+                aria-label="Telaffuzu Dinle"
+                class="speaker-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0"
+              >
+                ${speakerSvg('w-5 h-5')}
+              </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+              ${writingStatus}
+
+              <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Türkçe Anlamları</h3>
+                <ul class="space-y-1.5 bg-blue-50/60 border border-blue-100 rounded-2xl p-4">
+                  ${meaningsList}
+                </ul>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Örnek Cümleler</h3>
+                <div class="space-y-2.5">
+                  ${examplesList}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="markWord(false)"
+                class="py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
+              >
+                Yanlış
+              </button>
+              <button
+                type="button"
+                onclick="markWord(true)"
+                class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-base shadow-sm transition-colors duration-150"
+              >
+                Doğru
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummary(enterClass) {
+      const total = state.deck.length;
+      const correct = state.sessionCorrect;
+      const wrong = state.sessionWrong;
+      const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      const wrongListHtml = wrong > 0
+        ? `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-left">
+            <h3 class="text-sm font-bold text-slate-900">Yanlış Yapılan Kelimeler (${wrong})</h3>
+            <div class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+              ${state.wrongWords.map(w => `
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">
+                      ${escapeHtml(w.word)} <span class="font-normal text-slate-500">(${escapeHtml(w.pronunciation)})</span>
+                    </div>
+                    <div class="text-xs text-slate-600">${escapeHtml(w.meanings.join(' • '))}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="PronunciationEngine.speak('${escapeJs(w.word)}', this)"
+                    aria-label="${escapeHtml(w.word)} telaffuzunu dinle"
+                    class="speaker-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"
+                  >
+                    ${speakerSvg('w-4 h-4')}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-900 text-sm font-semibold">
+            Tüm kelimeleri doğru yanıtladınız.
+          </div>
+        `;
+
+      return `
+        ${renderSubHeader('Oturum Özeti', 'openSettings()')}
+        <main class="flex-1 max-w-xl w-full mx-auto px-4 py-8 space-y-6 text-center ${enterClass}">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Başarı Oranı</p>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">%${rate}</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="text-xl font-extrabold text-slate-900">${total}</div>
+                <div class="text-xs font-medium text-slate-500">Toplam</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+                <div class="text-xl font-extrabold text-emerald-700">${correct}</div>
+                <div class="text-xs font-medium text-emerald-700">Doğru</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/80">
+                <div class="text-xl font-extrabold text-rose-700">${wrong}</div>
+                <div class="text-xs font-medium text-rose-700">Yanlış</div>
+              </div>
+            </div>
+          </div>
+
+          ${wrongListHtml}
+
+          <div class="space-y-3 pt-1">
+            ${wrong > 0 ? `
+              <button
+                type="button"
+                onclick="retryWrongDeck()"
+                class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-sm transition-colors duration-150"
+              >
+                Yanlışları Tekrarla (${wrong})
+              </button>
+            ` : ''}
+
+            <button
+              type="button"
+              onclick="openSettings()"
+              class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-sm transition-colors duration-150"
+            >
+              Ayarlara Dön
+            </button>
+
+            <button
+              type="button"
+              onclick="goHome()"
+              class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors duration-150"
+            >
+              Ana Sayfa
+            </button>
+          </div>
+        </main>
+      `;
+    }
+
+    /**
+     * Sözlük Görünümü
+     */
+    function getFilteredDictionary() {
+      const q = String(state.searchQuery || '').toLocaleLowerCase('tr-TR').trim();
+      if (!q) return VOCABULARY_DATA;
+
+      return VOCABULARY_DATA.filter(entry => {
+        const matchWord = entry.word.toLocaleLowerCase('tr-TR').includes(q);
+        const matchPron = entry.pronunciation.toLocaleLowerCase('tr-TR').includes(q);
+        const matchMeaning = entry.meanings.some(m => m.toLocaleLowerCase('tr-TR').includes(q));
+        return matchWord || matchPron || matchMeaning;
+      });
+    }
+
+    function buildDictionaryItemsHtml(items) {
+      if (!items.length) {
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+            Aramanızla eşleşen kelime bulunamadı.
+          </div>
+        `;
+      }
+
+      return items.map(entry => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(entry.word)}</h2>
+              <span class="text-sm font-medium text-slate-500">(${escapeHtml(entry.pronunciation)})</span>
+            </div>
+            <p class="text-sm text-slate-800 font-semibold leading-relaxed">
+              ${escapeHtml(entry.meanings.join(' • '))}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="PronunciationEngine.speak('${escapeJs(entry.word)}', this)"
+            aria-label="${escapeHtml(entry.word)} telaffuzunu dinle"
+            class="speaker-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0"
+          >
+            ${speakerSvg('w-5 h-5')}
+          </button>
+        </article>
+      `).join('');
+    }
+
+    function updateDictionaryList() {
+      const listEl = document.getElementById('dictionary-list');
+      const filtered = getFilteredDictionary();
+      if (listEl) {
+        listEl.innerHTML = buildDictionaryItemsHtml(filtered);
+      }
+    }
+
+    function renderDictionary(enterClass) {
+      const filtered = getFilteredDictionary();
+
+      return `
+        ${renderSubHeader('Sözlük', 'goHome()')}
+        <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-4 ${enterClass}">
+          <div class="relative">
+            <input
+              id="dictionary-search"
+              type="search"
+              autocomplete="off"
+              value="${escapeHtml(state.searchQuery)}"
+              oninput="handleSearchInput(this.value)"
+              placeholder="Kelime, okunuş veya Türkçe anlam ara..."
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm sm:text-base text-slate-900 shadow-sm transition-colors duration-150"
+            />
+            <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+
+          <div id="dictionary-list" class="space-y-3 pb-8">
+            ${buildDictionaryItemsHtml(filtered)}
+          </div>
+        </main>
+      `;
+    }
+
+    /**
+     * Ana Ekran Yönlendiricisi (Root Renderer)
+     */
+    function render() {
+      const appEl = document.getElementById('app');
+      if (!appEl) return;
+
+      const isScreenChange = state.lastRenderedScreen !== state.screen;
+      const enterClass = isScreenChange ? 'screen-enter' : '';
+      state.lastRenderedScreen = state.screen;
+
+      switch (state.screen) {
+        case 'settings':
+          appEl.innerHTML = renderSettings(enterClass);
+          break;
+        case 'study':
+          appEl.innerHTML = renderStudy(enterClass);
+          break;
+        case 'summary':
+          appEl.innerHTML = renderSummary(enterClass);
+          break;
+        case 'dictionary':
+          appEl.innerHTML = renderDictionary(enterClass);
+          break;
+        case 'home':
+        default:
+          appEl.innerHTML = renderHome(enterClass);
+          break;
+      }
+    }
+
+    /**
+     * Mobil Uygulama (PWA) Simgesi ve Manifest Başlatıcı
+     */
+    function initMobileAppConfig() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#2563eb');
+          grad.addColorStop(1, '#1d4ed8');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 200px Inter, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('KK', 256, 268);
+
+          const iconDataUrl = canvas.toDataURL('image/png');
+          const appleIconEl = document.getElementById('apple-touch-icon');
+          if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+          const manifest = {
+            name: 'KELİME KASASI',
+            short_name: 'Kelime Kasası',
+            description: 'İngilizce Kelime Ezber ve Yazma Uygulaması',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#2563eb',
+            icons: [
+              {
+                src: iconDataUrl,
+                sizes: '512x512',
+                type: 'image/png',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestEl = document.getElementById('app-manifest');
+          if (manifestEl) manifestEl.href = manifestUrl;
+        }
+      } catch (err) {
+        // Güvenli devam et
+      }
+    }
+
+    /**
+     * Barındırma Servisi (ship.page vb.) Rozet ve Reklam Temizleyici
+     */
+    function startHostingBadgeCleaner() {
+      const cleanForeignNodes = () => {
+        try {
+          const isForeignBadge = (el) => {
+            if (!el || el.nodeType !== 1) return false;
+            if (el.id === 'app' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'HEAD' || el.tagName === 'BODY') {
+              return false;
+            }
+            const text = (el.textContent || '').toLowerCase();
+            const html = (el.innerHTML || '').toLowerCase();
+            const idClass = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+
+            if (
+              text.includes('ship.page') ||
+              html.includes('ship.page') ||
+              idClass.includes('ship-badge') ||
+              idClass.includes('ship_badge')
+            ) {
+              return true;
+            }
+
+            if (el.parentElement === document.body || el.parentElement === document.documentElement) {
+              return true;
+            }
+
+            return false;
+          };
+
+          document.querySelectorAll('body > *, html > *, a[href*="ship.page"], iframe').forEach((node) => {
+            if (isForeignBadge(node)) {
+              node.remove();
+            }
+          });
+        } catch (err) {
+          // Güvenli devam et
+        }
+      };
+
+      cleanForeignNodes();
+      try {
+        const observer = new MutationObserver(() => {
+          cleanForeignNodes();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+      } catch (err) {
+        // Güvenli devam et
+      }
+    }
+
+    window.onload = function () {
+      initMobileAppConfig();
+      render();
+      startHostingBadgeCleaner();
+    };
+  </script>
+</body>
+</html>
